@@ -113,37 +113,59 @@ Compute (
     (List.filter (λ n, (is_prime n && (n mod 4 =? 1))%bool) (List.seq 1 100))).
 *)
 
+Definition Nat_diff a b := if a <? b then b - a else a - b.
+
+Definition diophante a b c d :=
+  (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
+  (a * d + b * c, Nat_diff (a * c) (b * d)).
+
 Fixpoint resolve_2sq_loop it (n : nat) :=
   match it with
-  | 0 => None
+  | 0 => [(31, 1)]
   | S it' =>
       let pd := prime_decomp_with_power n in
       List.fold_left
-        (λ kkk pk,
-           let r := resolve_2sq_loop_for_prime it' pk in
-           r)
-        pd None
+        (λ sol pk,
+           let r := resolve_2sq_loop_for_prime_pow it' pk in
+           match sol with
+           | [] => []
+           | (a, b) :: _ =>
+               match r with
+               | (c, d) :: _ => [diophante a b c d]
+               | [] => []
+               end
+           end)
+        pd []
   end
-with resolve_2sq_loop_for_prime it (pk : nat * nat) :=
-  match it with
-  | 0 => Some 44
-  | S it' =>
-      let '(p, k) := pk in
-      if (negb (Nat.eqb (p mod 4) 3) || Nat.even k)%bool then
+with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
+  let '(p, k) := pk in
+  if Nat.even k then [(p ^ (k / 2), 0)]
+  else if p =? 2 then [(p ^ (k / 2), p ^ (k / 2))]
+  else if p mod 4 =? 3 then []
+  else
+    match it with
+    | 0 => [(32, 1)]
+    | S it' =>
         let i := sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
-        (* i²+1 = k * p *)
-        let k := (i² + 1) / p in
-        match resolve_2sq_loop it' k with
-        | Some v => Some (100 + v) (* to be completed *)
-        | None => Some 45
-        end
-      else
-        None
+        (* i²+1 = m * p *)
+        let m := (i² + 1) / p in
+        if m =? 1 then [(i, 1)]
+        else
+          match resolve_2sq_loop it' m with
+          | (a, b) :: _ => [(a, b)]
+          | [] => [(32, 100 + m)]
+          end
   end.
 
+Definition resolve_2sq n :=
+  if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
+
 (* to be completed
-Compute (List.map (λ n, (n, resolve_2sq_loop (2 * n) n)) (List.seq 1 100)).
+Compute (let n := 10 in (n, resolve_2sq n)).
+...
+Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)).
+...
 
 Compute (is_primitive_root_mod 7 2).
 Compute (is_primitive_root_mod 7 3).
