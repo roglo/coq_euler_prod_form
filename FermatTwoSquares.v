@@ -117,7 +117,9 @@ Definition Nat_diff a b := if a <? b then b - a else a - b.
 
 Definition diophante a b c d :=
   (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
-  (a * d + b * c, Nat_diff (a * c) (b * d)).
+  let u := a * d + b * c in
+  let v := Nat_diff (a * c) (b * d) in
+  if u <? v then (v, u) else (u, v).
 
 Fixpoint resolve_2sq_loop it (n : nat) :=
   match it with
@@ -135,7 +137,7 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
                | [] => []
                end
            end)
-        pd []
+        pd [(1, 0)]
   end
 with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
   let '(p, k) := pk in
@@ -162,7 +164,10 @@ Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
 
 (* to be completed
-Compute (let n := 10 in (n, resolve_2sq n)).
+Compute (let n := 13 in (n, resolve_2sq n)).
+Compute (sqrt_opp_1_mod 13).
+(* du coup, pour n = 13, on tombe sur i = 8 donc i²+1 = 65 = 5 * 13
+   donc m = 5 *)
 ...
 Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)).
 ...
