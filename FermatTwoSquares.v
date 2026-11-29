@@ -121,6 +121,23 @@ Definition diophante a b c d :=
   let v := Nat_diff (a * c) (b * d) in
   if u <? v then (v, u) else (u, v).
 
+Fixpoint resolve_2sq_from_list i m xyl :=
+  match xyl with
+  | (x, y) :: xyl' =>
+      if (x + i * y) mod m =? 0 then
+        (* p=((y-ix)/m)²+((x+iy)/m)² *)
+        let a := Nat_diff y (i * x) / m in
+        let b := (x + i * y) / m in
+        Some (a, b)
+      else if (y + i * x) mod m =? 0 then
+        (* p=((y+ix)/m)²+((x-iy)/m)² *)
+        let a := (y + i * x) / m in
+        let b := Nat_diff x (i * y) / m in
+        Some (a, b)
+      else resolve_2sq_from_list i m xyl'
+  | [] => Some (22, 45)
+  end.
+
 Fixpoint resolve_2sq_loop it (n : nat) :=
   match it with
   | 0 => [(31, 1)]
@@ -131,45 +148,32 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
            let r := resolve_2sq_loop_for_prime_pow it' pk in
            match sol with
            | [] => []
-           | (a, b) :: _ =>
+           | (a, b) :: sol' =>
                match r with
-               | (c, d) :: _ => [diophante a b c d]
-               | [] => []
+               | Some (c, d) => [diophante a b c d]
+               | None => []
                end
            end)
         pd [(1, 0)]
   end
 with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
   let '(p, k) := pk in
-  if Nat.even k then [(p ^ (k / 2), 0)]
-  else if p =? 2 then [(p ^ (k / 2), p ^ (k / 2))]
-  else if p mod 4 =? 3 then []
+  if Nat.even k then Some (p ^ (k / 2), 0)
+  else if p =? 2 then Some (p ^ (k / 2), p ^ (k / 2))
+  else if p mod 4 =? 3 then None
   else
     match it with
-    | 0 => [(32, 1)]
+    | 0 => None
     | S it' =>
         let i := sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
         let m := (i² + 1) / p in
-        if m =? 1 then [(i, 1)]
+        if m =? 1 then Some (i, 1)
         else
-          match resolve_2sq_loop it' m with
-          | (x, y) :: _ =>
-             if (x + i * y) mod m =? 0 then
-               (* p=((y-ix)/m)²+((x+iy)/m)² *)
-               let a := Nat_diff y (i * x) / m in
-               let b := (x + i * y) / m in
-               [(a, b)]
-             else if (y + i * x) mod m =? 0 then
-               (* p=((y+ix)/m)²+((x-iy)/m)² *)
-               let a := (y + i * x) / m in
-               let b := Nat_diff x (i * y) / m in
-               [(a, b)]
-             else [(37, 3)]
-          | [] => [(32, 100 + m)]
-          end
-  end.
+          let xyl := resolve_2sq_loop it' m in
+          resolve_2sq_from_list i m xyl
+    end.
 
 Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
@@ -180,16 +184,23 @@ Compute (let n := 17 in (n, resolve_2sq n)).
 Compute (let n := 41 in (n, resolve_2sq n)).
 (* il faut toutes les solutions. Pour 41, apparemment, la première solution
    ne fonctionne pas, ni avec (x, y), ni avec (y, x) *)
-...
 Compute (
   List.map
      (λ nr,
        let '(n, r) := nr in
-       let x := fst (List.hd (0, 0) r) in
-       let y := snd (List.hd (0, 0) r) in
-       (n, x²+y², r))
+       let x2y2l := List.map (λ xy, (fst xy)²+(snd xy)²) r in
+       (n, x2y2l, r))
   (List.filter (λ nr, negb (List.length (snd nr) =? 0))
     (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)))
+).
+Compute (
+  List.map
+     (λ nr,
+       let '(n, r) := nr in
+       let x2y2l := List.map (λ xy, (fst xy)²+(snd xy)²) r in
+       (n, x2y2l, r))
+  (List.filter (λ nr, negb (List.length (snd nr) =? 0))
+    (List.map (λ n, (n, resolve_2sq n)) [41]))
 ).
 ...
 
