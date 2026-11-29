@@ -155,7 +155,11 @@ with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
         if m =? 1 then [(i, 1)]
         else
           match resolve_2sq_loop it' m with
-          | (a, b) :: _ => [(a, b)]
+          | (x, y) :: _ =>
+             (* p=((y-ix)/m)²+((x+iy)/m)² *)
+             let a := Nat_diff y (i * x) / m in
+             let b := (x + i * y) / m in
+             [(a, b)]
           | [] => [(32, 100 + m)]
           end
   end.
@@ -165,9 +169,7 @@ Definition resolve_2sq n :=
 
 (* to be completed
 Compute (let n := 13 in (n, resolve_2sq n)).
-Compute (sqrt_opp_1_mod 13).
-(* du coup, pour n = 13, on tombe sur i = 8 donc i²+1 = 65 = 5 * 13
-   donc m = 5 *)
+Compute (let n := 17 in (n, resolve_2sq n)).
 ...
 Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)).
 ...
