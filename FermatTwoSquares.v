@@ -156,10 +156,17 @@ with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
         else
           match resolve_2sq_loop it' m with
           | (x, y) :: _ =>
-             (* p=((y-ix)/m)²+((x+iy)/m)² *)
-             let a := Nat_diff y (i * x) / m in
-             let b := (x + i * y) / m in
-             [(a, b)]
+             if (x + i * y) mod m =? 0 then
+               (* p=((y-ix)/m)²+((x+iy)/m)² *)
+               let a := Nat_diff y (i * x) / m in
+               let b := (x + i * y) / m in
+               [(a, b)]
+             else if (y + i * x) mod m =? 0 then
+               (* p=((y+ix)/m)²+((x-iy)/m)² *)
+               let a := (y + i * x) / m in
+               let b := Nat_diff x (i * y) / m in
+               [(a, b)]
+             else [(37, 3)]
           | [] => [(32, 100 + m)]
           end
   end.
@@ -170,8 +177,20 @@ Definition resolve_2sq n :=
 (* to be completed
 Compute (let n := 13 in (n, resolve_2sq n)).
 Compute (let n := 17 in (n, resolve_2sq n)).
+Compute (let n := 41 in (n, resolve_2sq n)).
+(* il faut toutes les solutions. Pour 41, apparemment, la première solution
+   ne fonctionne pas, ni avec (x, y), ni avec (y, x) *)
 ...
-Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)).
+Compute (
+  List.map
+     (λ nr,
+       let '(n, r) := nr in
+       let x := fst (List.hd (0, 0) r) in
+       let y := snd (List.hd (0, 0) r) in
+       (n, x²+y², r))
+  (List.filter (λ nr, negb (List.length (snd nr) =? 0))
+    (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)))
+).
 ...
 
 Compute (is_primitive_root_mod 7 2).
