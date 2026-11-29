@@ -146,13 +146,9 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
       List.fold_left
         (λ sol pk,
            let r := resolve_2sq_loop_for_prime_pow it' pk in
-           match sol with
-           | [] => []
-           | (a, b) :: sol' =>
-               match r with
-               | Some (c, d) => [diophante a b c d]
-               | None => []
-               end
+           match r with
+           | Some (c, d) => List.map (λ ab, diophante (fst ab) (snd ab) c d) sol
+           | None => []
            end)
         pd [(1, 0)]
   end
@@ -179,6 +175,9 @@ Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
 
 (* to be completed
+Compute (let n := 25 in (n, resolve_2sq n)).
+(* should display 2 solutions : (5, 0) and (4, 3) *)
+...
 Compute (let n := 13 in (n, resolve_2sq n)).
 Compute (let n := 17 in (n, resolve_2sq n)).
 Compute (let n := 41 in (n, resolve_2sq n)).
