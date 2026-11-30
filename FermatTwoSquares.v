@@ -117,9 +117,15 @@ Definition Nat_diff a b := if a <? b then b - a else a - b.
 
 Definition diophante a b c d :=
   (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
-  let u := a * d + b * c in
-  let v := Nat_diff (a * c) (b * d) in
-  if u <? v then (v, u) else (u, v).
+  let ac := a * c in
+  let ad := a * d in
+  let bc := b * c in
+  let bd := b * d in
+  let x1 := ad + bc in
+  let y1 := if bd <? ac then ac - bd else bd - ac in
+  let x2 := if bd <? ad then ad - bc else bc - ad in
+  let y2 := ac + bd in
+  ((x1, y1), (x2, y2)).
 
 Fixpoint resolve_2sq_from_list i m xyl :=
   match xyl with
@@ -147,7 +153,8 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
         (λ sol pk,
            let r := resolve_2sq_loop_for_prime_pow it' pk in
            match r with
-           | Some (c, d) => List.map (λ ab, diophante (fst ab) (snd ab) c d) sol
+           | Some (c, d) =>
+               List.map (λ ab, fst (diophante (fst ab) (snd ab) c d)) sol
            | None => []
            end)
         pd [(1, 0)]
@@ -177,7 +184,6 @@ Definition resolve_2sq n :=
 (* to be completed
 Compute (let n := 25 in (n, resolve_2sq n)).
 (* should display 2 solutions : (5, 0) and (4, 3) *)
-...
 Compute (let n := 13 in (n, resolve_2sq n)).
 Compute (let n := 17 in (n, resolve_2sq n)).
 Compute (let n := 41 in (n, resolve_2sq n)).
