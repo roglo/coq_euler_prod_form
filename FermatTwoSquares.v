@@ -115,6 +115,9 @@ Compute (
 
 Definition Nat_diff a b := if a <? b then b - a else a - b.
 
+Definition sort_pair {A} (leb : A → A → bool) '(a, b) :=
+  if leb a b then (b, a) else (a, b).
+
 Definition diophante a b c d :=
   (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
   let ac := a * c in
@@ -122,10 +125,24 @@ Definition diophante a b c d :=
   let bc := b * c in
   let bd := b * d in
   let x1 := ad + bc in
-  let y1 := if bd <? ac then ac - bd else bd - ac in
-  let x2 := if bd <? ad then ad - bc else bc - ad in
+  let y1 := Nat_diff ac bd in
+  let x2 := Nat_diff bd ad in
   let y2 := ac + bd in
-  ((x1, y1), (x2, y2)).
+  (sort_pair Nat.leb (x1, y1), sort_pair Nat.leb (x2, y2)).
+
+Definition diophante' pab pcd :=
+  let '(a, b) := pab in
+  let '(c, d) := pcd in
+  (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
+  let ac := a * c in
+  let ad := a * d in
+  let bc := b * c in
+  let bd := b * d in
+  let x1 := ad + bc in
+  let y1 := Nat_diff ac bd in
+  let x2 := Nat_diff bd ad in
+  let y2 := ac + bd in
+  (sort_pair Nat.leb (x1, y1), sort_pair Nat.leb (x2, y2)).
 
 Fixpoint resolve_2sq_from_list i m xyl :=
   match xyl with
@@ -149,15 +166,47 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
   | 0 => [(31, 1)]
   | S it' =>
       let pd := prime_decomp_with_power n in
+(**)
+      let rl :=
+        List.fold_left
+          (λ rev_rl pk,
+             let '(p, e) := pk in
+             if ((p mod 4 =? 3) && Nat.even e)%bool then
+               ((p, 0), e / 2) :: rev_rl
+             else
+               match resolve_2sq_loop_for_prime_pow it' pk with
+               | Some sol => (sol, e) :: rev_rl
+               | None => []
+               end)
+          pd []
+      in
       List.fold_left
-        (λ sol pk,
+        (λ sol_list r,
+           let '(sol1, e) := r in
+           match sol_list with
+           | [] => [sort_pair Nat.leb sol1]
+           | _ =>
+               let sl :=
+                 List.fold_left
+                   (λ sl sol2,
+                      let '(sol1, sol2) := diophante' sol1 sol2 in
+                      sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
+                   sol_list []
+               in
+               sl
+           end)
+        rl []
+(*
+      List.fold_left
+        (λ rev_rl pk,
            let r := resolve_2sq_loop_for_prime_pow it' pk in
            match r with
            | Some (c, d) =>
                List.map (λ ab, fst (diophante (fst ab) (snd ab) c d)) sol
            | None => []
            end)
-        pd [(1, 0)]
+        pd []
+*)
   end
 with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
   let '(p, k) := pk in
@@ -182,6 +231,11 @@ Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
 
 (* to be completed
+Compute (let n := 10 in (n, resolve_2sq n)).
+(* the 2nd solution
+     = (10, [(3, 1); (3, 0)])
+   is not correct *)
+...
 Compute (let n := 25 in (n, resolve_2sq n)).
 (* should display 2 solutions : (5, 0) and (4, 3) *)
 Compute (let n := 13 in (n, resolve_2sq n)).
