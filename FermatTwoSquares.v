@@ -167,19 +167,28 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
   | S it' =>
       let pd := prime_decomp_with_power n in
 (**)
-      let rl :=
+      let rl' :=
         List.fold_left
           (λ rev_rl pk,
              let '(p, e) := pk in
              if ((p mod 4 =? 3) && Nat.even e)%bool then
                ((p, 0), e / 2) :: rev_rl
              else
-               match resolve_2sq_loop_for_prime_pow it' pk with
+               match resolve_2sq_loop_for_prime it' p with
                | Some sol => (sol, e) :: rev_rl
                | None => []
                end)
           pd []
       in
+      let rev_rl :=
+        List.fold_left
+          (λ rev_rl r,
+              let '(sol1, e) := r in
+              if e =? 1 then r :: rev_rl
+              else r :: (sol1, e-1) :: rev_rl)
+          rl' []
+      in
+      let rl := List.rev rev_rl in
       List.fold_left
         (λ sol_list r,
            let '(sol1, e) := r in
@@ -208,10 +217,8 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
         pd []
 *)
   end
-with resolve_2sq_loop_for_prime_pow it (pk : nat * nat) :=
-  let '(p, k) := pk in
-  if Nat.even k then Some (p ^ (k / 2), 0)
-  else if p =? 2 then Some (p ^ (k / 2), p ^ (k / 2))
+with resolve_2sq_loop_for_prime it p :=
+  if p =? 2 then Some (1, 1)
   else if p mod 4 =? 3 then None
   else
     match it with
@@ -231,15 +238,13 @@ Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
 
 (* to be completed
+Compute (let n := 15 in (n, resolve_2sq n)).
+...
 Compute (let n := 10 in (n, resolve_2sq n)).
 Compute (let n := 25 in (n, resolve_2sq n)).
-(* should display 2 solutions : (5, 0) and (4, 3) *)
-...
 Compute (let n := 13 in (n, resolve_2sq n)).
 Compute (let n := 17 in (n, resolve_2sq n)).
 Compute (let n := 41 in (n, resolve_2sq n)).
-(* il faut toutes les solutions. Pour 41, apparemment, la première solution
-   ne fonctionne pas, ni avec (x, y), ni avec (y, x) *)
 Compute (
   List.map
      (λ nr,
