@@ -140,7 +140,7 @@ Definition diophante' pab pcd :=
   let bd := b * d in
   let x1 := ad + bc in
   let y1 := Nat_diff ac bd in
-  let x2 := Nat_diff bd ad in
+  let x2 := Nat_diff ad bc in
   let y2 := ac + bd in
   (sort_pair Nat.leb (x1, y1), sort_pair Nat.leb (x2, y2)).
 
@@ -232,12 +232,9 @@ Definition resolve_2sq n :=
 
 (* to be completed
 Compute (let n := 10 in (n, resolve_2sq n)).
-(* the 2nd solution
-     = (10, [(3, 1); (3, 0)])
-   is not correct *)
-...
 Compute (let n := 25 in (n, resolve_2sq n)).
 (* should display 2 solutions : (5, 0) and (4, 3) *)
+...
 Compute (let n := 13 in (n, resolve_2sq n)).
 Compute (let n := 17 in (n, resolve_2sq n)).
 Compute (let n := 41 in (n, resolve_2sq n)).
