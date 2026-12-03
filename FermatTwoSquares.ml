@@ -29,6 +29,15 @@ value list_regroup (la : list _) =
 
 value prime_decomp_with_power n = list_regroup (prime_decomp n);
 
+value rec all_exp sol1 e r rev_rl =
+  match e with
+  | 0 | 1 → [r :: rev_rl]
+  | _ →
+      let e' = e - 1 in
+      all_exp sol1 e' r [(sol1, e-1) :: rev_rl]
+  end
+;
+
 value rec resolve_2sq_loop it (n : int) =
   match it with
   | 0 → [(31, 1)]
@@ -51,16 +60,16 @@ value rec resolve_2sq_loop it (n : int) =
                  end)
             [] pd
         in
-        []
+        let rev_rl =
+          List.fold_left
+            (fun rev_rl r →
+                let (sol1, e) = r in
+                all_exp sol1 e r rev_rl)
+            [] rl
+        in
+List.map fst rev_rl
 end
 (*
-        let rev_rl :=
-          List.fold_left
-            (λ rev_rl r,
-                let '(sol1, e) := r in
-                all_exp sol1 e r rev_rl)
-            rl []
-        in
         List.fold_left
           (λ sol_list r,
              let '(sol1, e) := r in
