@@ -148,7 +148,7 @@ Fixpoint resolve_2sq_from_list i m xyl :=
         let b := Nat_diff x (i * y) / m in
         Some (a, b)
       else resolve_2sq_from_list i m xyl'
-  | [] => Some (22, 45)
+  | [] => None
   end.
 
 Fixpoint all_exp {A} (sol1 : A) e r rev_rl :=
@@ -159,7 +159,7 @@ Fixpoint all_exp {A} (sol1 : A) e r rev_rl :=
 
 Fixpoint resolve_2sq_loop it (n : nat) :=
   match it with
-  | 0 => [(31, 1)]
+  | 0 => []
   | S it' =>
       let pd := prime_decomp_with_power n in
       if List.existsb
@@ -223,47 +223,9 @@ with resolve_2sq_loop_for_prime it p :=
     end.
 
 Definition resolve_2sq n :=
-  if n =? 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n.
+  if n =? 1 then [(1, 0)] else resolve_2sq_loop n n.
 
 (* to be completed
-Compute (let n := 8 in (n, resolve_2sq n)).
-Compute (let n := 10 in (n, resolve_2sq n)).
-Compute (let n := 25 in (n, resolve_2sq n)).
-Compute (let n := 13 in (n, resolve_2sq n)).
-Compute (let n := 17 in (n, resolve_2sq n)).
-Compute (let n := 41 in (n, resolve_2sq n)).
-Compute (let n := 325 in (n, resolve_2sq n)).
-Compute (let n := 340 in (n, resolve_2sq n)).
-Compute (let n := 425 in (n, resolve_2sq n)).
-Compute (
-  List.map
-     (λ nr,
-       let '(n, r) := nr in
-       let x2y2l := List.map (λ xy, (fst xy)²+(snd xy)²) r in
-       (n, x2y2l, r))
-  (List.filter (λ nr, negb (List.length (snd nr) =? 0))
-    (List.map (λ n, (n, resolve_2sq n)) (List.seq 1 100)))
-).
-Compute (
-  List.map
-     (λ nr,
-       let '(n, r) := nr in
-       let x2y2l := List.map (λ xy, (fst xy)²+(snd xy)²) r in
-       (n, x2y2l, r))
-  (List.filter (λ nr, negb (List.length (snd nr) =? 0))
-    (List.map (λ n, (n, resolve_2sq n)) [425]))
-).
-...
-
-Compute (is_primitive_root_mod 7 2).
-Compute (is_primitive_root_mod 7 3).
-
-Compute (
-  List.map (λ n,
-    (n, List.length (List.filter (is_primitive_root_mod n) (List.seq 1 n)))
-  ) (List.filter is_prime (List.seq 1 60))
-).
-
 Theorem prime_decomp_spec :
   ∀ n pd, n ≠ 0 →
   prime_decomp n = pd ↔ Sorted le pd ∧ Forall prime pd ∧ ∏ (p ∈ pd), p = n.
