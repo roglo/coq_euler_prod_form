@@ -125,13 +125,12 @@ value rec resolve_2sq_loop it (n : int) =
   | _ →
       let it' = it - 1 in
       let pd = prime_decomp_with_power n in
-      if List.exists (fun pk → fst pk mod 4 = 3 && snd pk mod 2 = 1) pd then
+      if List.exists (fun (p, k) → p mod 4 = 3 && k mod 2 = 1) pd then
         []
       else
         let rl =
           List.fold_left
-            (fun rev_rl pk →
-               let (p, e) = pk in
+            (fun rev_rl (p, e) →
                if p mod 4 = 3 && e mod 2 = 0 then
                  [((p, 0), e / 2) :: rev_rl]
                else
