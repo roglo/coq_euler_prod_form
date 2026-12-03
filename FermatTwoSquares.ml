@@ -107,7 +107,7 @@ value rec resolve_2sq_from_list i m xyl =
         let b = nat_diff x (i * y) / m in
         Some (a, b)
       else resolve_2sq_from_list i m xyl'
-  | [] → Some (22, 45)
+  | [] → None
   end.
 
 value rec all_exp sol1 e r rev_rl =
@@ -121,7 +121,7 @@ value rec all_exp sol1 e r rev_rl =
 
 value rec resolve_2sq_loop it (n : int) =
   match it with
-  | 0 → [(31, 1)]
+  | 0 → []
   | _ →
       let it' = it - 1 in
       let pd = prime_decomp_with_power n in
@@ -167,13 +167,13 @@ value rec resolve_2sq_loop it (n : int) =
           [] (List.rev rev_rl)
   end
 and resolve_2sq_loop_for_prime it p =
-  if p = 2 then Some (1, 1)
-  else if p mod 4 = 3 then None
-  else
-    match it with
-    | 0 → None
-    | _ →
-        let it' = it - 1 in
+  match it with
+  | 0 → None
+  | _ →
+      let it' = it - 1 in
+      if p = 2 then Some (1, 1)
+      else if p mod 4 = 3 then None
+      else
         let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
@@ -182,11 +182,11 @@ and resolve_2sq_loop_for_prime it p =
         else
           let xyl = resolve_2sq_loop it' m in
           resolve_2sq_from_list i m xyl
-    end
+  end
 ;
 
 value resolve_2sq n =
-  if n = 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n
+  if n = 1 then [(1, 0)] else resolve_2sq_loop n n
 ;
 
 value main () =
