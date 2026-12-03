@@ -1,3 +1,5 @@
+value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
+
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
   else
@@ -15,6 +17,16 @@ value prime_decomp n =
   end
 ;
 
+value list_uniq eq la =
+  List.fold_right
+    (fun a lb →
+       match lb with
+       | [b :: lb'] → if eq a b then [b :: lb'] else [a; b :: lb']
+       | [] → [a]
+       end)
+    la []
+;
+
 value list_regroup (la : list _) =
   List.fold_right
     (fun a lb →
@@ -28,6 +40,27 @@ value list_regroup (la : list _) =
 ;
 
 value prime_decomp_with_power n = list_regroup (prime_decomp n);
+
+value nat_diff a b = if a < b then b - a else a - b;
+
+value sort_pair (a, b) = if a ≤ b then (b, a) else (a, b);
+
+value compare_sol s1 s2 = fst s2 ≤ fst s1;
+
+value diophante pab pcd =
+  let (a, b) = pab in
+  let (c, d) = pcd in
+  (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
+  let ac = a * c in
+  let ad = a * d in
+  let bc = b * c in
+  let bd = b * d in
+  let x1 = ad + bc in
+  let y1 = nat_diff ac bd in
+  let x2 = nat_diff ad bc in
+  let y2 = ac + bd in
+  (sort_pair (x1, y1), sort_pair (x2, y2))
+;
 
 value rec all_exp sol1 e r rev_rl =
   match e with
@@ -67,28 +100,24 @@ value rec resolve_2sq_loop it (n : int) =
                 all_exp sol1 e r rev_rl)
             [] rl
         in
-List.map fst rev_rl
-end
-(*
         List.fold_left
-          (λ sol_list r,
-             let '(sol1, e) := r in
+          (fun sol_list r →
+             let (sol1, e) = r in
              match sol_list with
-             | [] => [sort_pair Nat.leb sol1]
-             | _ =>
-                 let sl :=
+             | [] → [sort_pair sol1]
+             | _ →
+                 let sl =
                    List.fold_left
-                     (λ sl sol2,
-                        let '(sol1, sol2) := diophante sol1 sol2 in
-                        sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
-                     sol_list []
+                     (fun sl sol2 →
+                        let (sol1, sol2) = diophante sol1 sol2 in
+                        [sort_pair sol1; sort_pair sol2 :: sl])
+                     [] sol_list
                  in
-                 List_uniq (λ s1 s2, fst s1 =? fst s2)
+                 list_uniq (fun s1 s2 → fst s1 = fst s2)
                    (bsort compare_sol sl)
              end)
-          (List.rev rev_rl) []
+          [] (List.rev rev_rl)
   end
-*)
 and resolve_2sq_loop_for_prime it p =
   None
 ;
