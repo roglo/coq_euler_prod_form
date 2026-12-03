@@ -188,3 +188,19 @@ and resolve_2sq_loop_for_prime it p =
 value resolve_2sq n =
   if n = 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n
 ;
+
+value main () =
+  loop 1 where rec loop n = do {
+    match resolve_2sq n with
+    | [] → ()
+    | sl → do {
+        Printf.printf "%d:" n;
+        List.iter (fun (a, b) → Printf.printf "=%d²+%d²" a b) sl;
+        Printf.printf "\n%!";
+      }
+    end;
+    loop (n + 1)
+  }
+;
+
+if Sys.interactive.val then () else main ();
