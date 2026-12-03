@@ -1,5 +1,13 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
+value rec nat_pow_mod_loop a b c =
+  match b with
+  | 0 → 1 mod c
+  | _ → (a * nat_pow_mod_loop a (b - 1) c) mod c
+  end.
+
+value nat_pow_mod a b c = nat_pow_mod_loop a b c.
+
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
   else
@@ -41,6 +49,29 @@ value list_regroup (la : list _) =
 
 value prime_decomp_with_power n = list_regroup (prime_decomp n);
 
+value is_primitive_root_mod p g =
+  List.for_all
+    (fun q → nat_pow_mod g ((p - 1) / q) p <> 1)
+    (list_uniq (fun x y → x = y) (prime_decomp (p - 1)))
+;
+
+value rec primitive_root_mod_loop it p g =
+  match it with
+  | 0 → 0
+  | _ →
+      let it' = it - 1 in
+      if is_primitive_root_mod p g then g
+      else primitive_root_mod_loop it' p (g + 1)
+  end
+;
+
+value primitive_root_mod p = primitive_root_mod_loop p p 2;
+
+value sqrt_opp_1_mod p =
+  let g = primitive_root_mod p in
+  nat_pow_mod g ((p - 1) / 4) p
+;
+
 value nat_diff a b = if a < b then b - a else a - b;
 
 value sort_pair (a, b) = if a ≤ b then (b, a) else (a, b);
@@ -61,6 +92,23 @@ value diophante pab pcd =
   let y2 = ac + bd in
   (sort_pair (x1, y1), sort_pair (x2, y2))
 ;
+
+value rec resolve_2sq_from_list i m xyl =
+  match xyl with
+  | [(x, y) :: xyl'] →
+      if (x + i * y) mod m = 0 then
+        (* p=((y-ix)/m)²+((x+iy)/m)² *)
+        let a = nat_diff y (i * x) / m in
+        let b = (x + i * y) / m in
+        Some (a, b)
+      else if (y + i * x) mod m = 0 then
+        (* p=((y+ix)/m)²+((x-iy)/m)² *)
+        let a = (y + i * x) / m in
+        let b = nat_diff x (i * y) / m in
+        Some (a, b)
+      else resolve_2sq_from_list i m xyl'
+  | [] → Some (22, 45)
+  end.
 
 value rec all_exp sol1 e r rev_rl =
   match e with
@@ -119,28 +167,24 @@ value rec resolve_2sq_loop it (n : int) =
           [] (List.rev rev_rl)
   end
 and resolve_2sq_loop_for_prime it p =
-  None
-;
-(*
-  if p =? 2 then Some (1, 1)
-  else if p mod 4 =? 3 then None
+  if p = 2 then Some (1, 1)
+  else if p mod 4 = 3 then None
   else
     match it with
-    | 0 => None
-    | S it' =>
-        let i := sqrt_opp_1_mod p in
+    | 0 → None
+    | _ →
+        let it' = it - 1 in
+        let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
-        let m := (i² + 1) / p in
-        if m =? 1 then Some (i, 1)
+        let m = (i * i + 1) / p in
+        if m = 1 then Some (i, 1)
         else
-          let xyl := resolve_2sq_loop it' m in
+          let xyl = resolve_2sq_loop it' m in
           resolve_2sq_from_list i m xyl
-    end.
-*)
+    end
+;
 
-(*
 value resolve_2sq n =
   if n = 1 then [(1, 0)] else resolve_2sq_loop (3 * n) n
 ;
-*)
