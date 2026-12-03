@@ -118,19 +118,9 @@ Definition Nat_diff a b := if a <? b then b - a else a - b.
 Definition sort_pair {A} (leb : A → A → bool) '(a, b) :=
   if leb a b then (b, a) else (a, b).
 
-Definition diophante a b c d :=
-  (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
-  let ac := a * c in
-  let ad := a * d in
-  let bc := b * c in
-  let bd := b * d in
-  let x1 := ad + bc in
-  let y1 := Nat_diff ac bd in
-  let x2 := Nat_diff bd ad in
-  let y2 := ac + bd in
-  (sort_pair Nat.leb (x1, y1), sort_pair Nat.leb (x2, y2)).
+Definition compare_sol {A} (s1 s2 : _ * A) := fst s2 <=? fst s1.
 
-Definition diophante' pab pcd :=
+Definition diophante pab pcd :=
   let '(a, b) := pab in
   let '(c, d) := pcd in
   (* (a²+b²)(c²+d²) = (ad+bc)²+(ac-bd)² = (ad-bc)²+(ac+bd)² *)
@@ -161,6 +151,12 @@ Fixpoint resolve_2sq_from_list i m xyl :=
   | [] => Some (22, 45)
   end.
 
+Fixpoint all_exp {A} (sol1 : A) e r rev_rl :=
+  match e with
+  | 0 | 1 => r :: rev_rl
+  | S e' => all_exp sol1 e' r ((sol1, e-1) :: rev_rl)
+  end.
+
 Fixpoint resolve_2sq_loop it (n : nat) :=
   match it with
   | 0 => [(31, 1)]
@@ -188,8 +184,7 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
           List.fold_left
             (λ rev_rl r,
                 let '(sol1, e) := r in
-                if e =? 1 then r :: rev_rl
-                else r :: (sol1, e-1) :: rev_rl)
+                all_exp sol1 e r rev_rl)
             rl []
         in
         List.fold_left
@@ -201,13 +196,14 @@ Fixpoint resolve_2sq_loop it (n : nat) :=
                  let sl :=
                    List.fold_left
                      (λ sl sol2,
-                        let '(sol1, sol2) := diophante' sol1 sol2 in
+                        let '(sol1, sol2) := diophante sol1 sol2 in
                         sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
                      sol_list []
                  in
-                 sl
+                 List_uniq (λ s1 s2, fst s1 =? fst s2)
+                   (bsort compare_sol sl)
              end)
-          rl []
+          (List.rev rev_rl) []
   end
 with resolve_2sq_loop_for_prime it p :=
   if p =? 2 then Some (1, 1)
@@ -231,12 +227,14 @@ Definition resolve_2sq n :=
 
 (* to be completed
 Compute (let n := 8 in (n, resolve_2sq n)).
-...
 Compute (let n := 10 in (n, resolve_2sq n)).
 Compute (let n := 25 in (n, resolve_2sq n)).
 Compute (let n := 13 in (n, resolve_2sq n)).
 Compute (let n := 17 in (n, resolve_2sq n)).
 Compute (let n := 41 in (n, resolve_2sq n)).
+Compute (let n := 325 in (n, resolve_2sq n)).
+Compute (let n := 340 in (n, resolve_2sq n)).
+Compute (let n := 425 in (n, resolve_2sq n)).
 Compute (
   List.map
      (λ nr,
@@ -253,7 +251,7 @@ Compute (
        let x2y2l := List.map (λ xy, (fst xy)²+(snd xy)²) r in
        (n, x2y2l, r))
   (List.filter (λ nr, negb (List.length (snd nr) =? 0))
-    (List.map (λ n, (n, resolve_2sq n)) [41]))
+    (List.map (λ n, (n, resolve_2sq n)) [425]))
 ).
 ...
 
