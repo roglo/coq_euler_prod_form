@@ -1,12 +1,13 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
-value rec nat_pow_mod_loop a b c =
+value rec nat_pow_mod_loop a b c r =
   match b with
-  | 0 → 1 mod c
-  | _ → (a * nat_pow_mod_loop a (b - 1) c) mod c
+  | 0 → r
+  | _ → nat_pow_mod_loop a (b - 1) c (a * r mod c)
   end.
 
-value nat_pow_mod a b c = nat_pow_mod_loop a b c.
+(* TODO: a faster version in o(ln) instead of o(n) *)
+value nat_pow_mod a b c = nat_pow_mod_loop a b c 1;
 
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
@@ -188,18 +189,46 @@ value resolve_2sq n =
   if n = 1 then [(1, 0)] else resolve_2sq_loop n n
 ;
 
-value main () =
-  loop 1 where rec loop n = do {
-    match resolve_2sq n with
-    | [] → ()
-    | sl → do {
-        Printf.printf "%d:" n;
-        List.iter (fun (a, b) → Printf.printf "=%d²+%d²" a b) sl;
-        Printf.printf "\n%!";
-      }
-    end;
-    loop (n + 1)
-  }
+value resolve_and_print n =
+  match resolve_2sq n with
+  | [] → ()
+  | sl → do {
+      Printf.printf "%d:" n;
+      List.iter (fun (a, b) → Printf.printf "=%d²+%d²" a b) sl;
+      Printf.printf "\n%!";
+    }
+  end
 ;
+
+value arg_number = ref None;
+value set_arg_number s = arg_number.val := Some s;
+value from = ref False;
+
+value speclist =
+  Arg.align
+    [("-f", Arg.Set from, " List all numbers from that number on");
+     ("-", Arg.String set_arg_number, "")]
+;
+value usage =
+  Printf.sprintf "usage: %s [options] - [Number]\n  \
+   If no Number, list all Numbers starting from 1\n  Options:"
+    Sys.argv.(0);
+
+value main () = do {
+  Arg.parse speclist set_arg_number usage;
+  let n =
+    match arg_number.val with
+    | Some n → int_of_string n
+    | None → 1
+    end
+  in
+  if from.val || arg_number.val = None then
+    loop n where rec loop n = do {
+      resolve_and_print n;
+      loop (n + 1)
+    }
+  else (* from.val = False && arg_number.val = Some n *)
+    resolve_and_print n;
+};
 
 if Sys.interactive.val then () else main ();

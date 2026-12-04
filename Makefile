@@ -7,6 +7,9 @@ clean:
 	rm -f *.glob *.vo *.cm[iox] *.out *.o *.vok *.vos
 	rm -f .*.bak .*.aux .*.cache
 
+resolve.out:
+	ocamlopt -pp camlp5r FermatTwoSquares.ml -o resolve.out
+
 depend:
 	mv .depend .depend.bak
 	coqdep -worker aaaa $(FILESFORDEP) | sed 's/ aaaa//' | LC_ALL=C sort > .depend
