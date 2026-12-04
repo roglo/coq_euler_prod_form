@@ -12,20 +12,34 @@ value rec nat_mul_mod_lt a b c r =
 
 (* to be tested: primitive_root_mod 52784375983109; *)
 
+(*
 value nat_mul_mod a b c =
 let _ = Printf.eprintf "nat_mul_mod %d %d %d\n%!" a b c in
   if a < b then nat_mul_mod_lt a b c 0 else nat_mul_mod_lt b a c 0
 ;
+*)
 
 value rec nat_mul_mod a b c =
   if b = 0 then 1
+  else if b = 1 then a mod c
   else if b mod 2 = 0 then
     (* a * b mod c = 2 * a * (b / 2) mod c = (2 * a) * (b / 2) mod c *)
     nat_mul_mod (2 * a mod c) (b / 2) c
   else
     (* a * b mod c = a * (2 b' + 1) mod c = ((2 * a) b' + a) mod c *)
-    (nat_mul_mod (2 * a) (b / 2) c + a) mod c
+    (nat_mul_mod (2 * a mod c) (b / 2) c + a) mod c
 ;
+
+(*
+value nat_mul_mod a b c =
+  let r1 = nat_mul_mod a b c in
+  let r2 = a * b mod c in
+  if r1 = r2 then r1
+  else
+let _ = Printf.eprintf "nat_mul_mod %d %d %d = r1 %d = r2 %d\n%!" a b c r1 r2 in
+  failwith "glop"
+;
+*)
 
 (*
 value nat_mul_mod a b c =
