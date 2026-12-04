@@ -7,7 +7,7 @@ clean:
 	rm -f *.glob *.vo *.cm[iox] *.out *.o *.vok *.vos
 	rm -f .*.bak .*.aux .*.cache
 
-resolve.out:
+resolve.out: FermatTwoSquares.ml
 	ocamlopt -pp camlp5r FermatTwoSquares.ml -o resolve.out
 
 depend:

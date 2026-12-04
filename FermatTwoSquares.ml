@@ -1,22 +1,38 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
+(*
 value rec nat_pow_mod_loop a b c r =
   match b with
   | 0 → r
   | _ → nat_pow_mod_loop a (b - 1) c (a * r mod c)
   end.
+*)
 
-(* TODO: a faster version in o(ln) instead of o(n) *)
-value nat_pow_mod a b c = nat_pow_mod_loop a b c 1;
+(**)
+value rec nat_pow_mod_loop a b c =
+  match b with
+  | 0 → 1
+  | _ →
+      if b mod 2 = 0 then
+        nat_pow_mod_loop ((a * a) mod c) (b / 2) c
+      else
+        (a * nat_pow_mod_loop ((a * a) mod c) (b / 2) c) mod c
+  end
+;
+(**)
+
+value nat_pow_mod a b c = nat_pow_mod_loop a b c (*1*);
 
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
   else
     let c = cnt - 1 in
-    match n mod d with
-    | 0 → [d :: prime_decomp_aux c (n / d) d]
-    | _ → prime_decomp_aux c n (d + 1)
-    end
+    if n / d < d then [n]
+    else
+      match n mod d with
+      | 0 → [d :: prime_decomp_aux c (n / d) d]
+      | _ → prime_decomp_aux c n (d + 1)
+      end
 ;
 
 value prime_decomp n =
