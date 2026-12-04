@@ -11,6 +11,14 @@ value rec nat_mul_mod_lt a b c r =
 ;
 
 (* to be tested: primitive_root_mod 52784375983109; *)
+(*
+# value p = 52784375983109;
+value p : int = 52784375983109
+# value i = sqrt_opp_1_mod p;
+value i : int = 16495072609129
+Mais devrait répondre (d'après le resolve_2sq du répertoire "factor" :
+10585218989955
+*)
 
 (*
 value nat_mul_mod a b c =
