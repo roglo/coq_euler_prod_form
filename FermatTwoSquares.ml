@@ -289,7 +289,7 @@ value resolve_and_print n =
   match resolve_2sq n with
   | [] → ()
   | sl → do {
-      Printf.printf "%d:" n;
+      Printf.printf "%d" n;
       List.iter (fun (a, b) → Printf.printf "=%d²+%d²" a b) sl;
       Printf.printf "\n%!";
     }
