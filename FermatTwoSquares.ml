@@ -1,5 +1,26 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
+value rec nat_mul_mod_lt a b c r =
+  match a with
+  | 0 → r
+  | _ →
+      let a' = a - 1 in
+      (* a.b mod c = (a'+1).b mod c = (a'.b mod c + b) mod c *)
+      nat_mul_mod_lt a' b c ((r + b) mod c)
+  end
+;
+
+(* to be tested: primitive_root_mod 52784375983109; *)
+
+value nat_mul_mod a b c =
+let _ = Printf.eprintf "nat_mul_mod %d %d %d\n%!" a b c in
+  if a < b then nat_mul_mod_lt a b c 0 else nat_mul_mod_lt b a c 0
+;
+
+value nat_mul_mod a b c =
+  a * b mod c
+;
+
 (*
 value rec nat_pow_mod_loop a b c r =
   match b with
@@ -13,15 +34,22 @@ value rec nat_pow_mod_loop a b c =
   match b with
   | 0 → 1
   | _ →
+(*
+let _ = Printf.eprintf "a = %d\n%!" a in
+*)
       if b mod 2 = 0 then
-        nat_pow_mod_loop ((a * a) mod c) (b / 2) c
+        nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c
       else
-        (a * nat_pow_mod_loop ((a * a) mod c) (b / 2) c) mod c
+        (a * nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c) mod c
   end
 ;
 (**)
 
-value nat_pow_mod a b c = nat_pow_mod_loop a b c (*1*);
+value nat_pow_mod a b c =
+(*
+let _ = Printf.eprintf "nat_pow_mod %d %d %d\n%!" a b c in
+*)
+  nat_pow_mod_loop a b c (*1*);
 
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
