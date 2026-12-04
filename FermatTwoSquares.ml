@@ -17,8 +17,8 @@ let _ = Printf.eprintf "nat_mul_mod %d %d %d\n%!" a b c in
   if a < b then nat_mul_mod_lt a b c 0 else nat_mul_mod_lt b a c 0
 ;
 
-value nat_mul_mod a b c =
-  a * b mod c
+value nat_squ_mod a b =
+  a * a mod b
 ;
 
 (*
@@ -38,9 +38,9 @@ value rec nat_pow_mod_loop a b c =
 let _ = Printf.eprintf "a = %d\n%!" a in
 *)
       if b mod 2 = 0 then
-        nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c
+        nat_pow_mod_loop (nat_squ_mod a c) (b / 2) c
       else
-        (a * nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c) mod c
+        (a * nat_pow_mod_loop (nat_squ_mod a c) (b / 2) c) mod c
   end
 ;
 (**)
