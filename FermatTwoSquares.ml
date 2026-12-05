@@ -1,5 +1,6 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
+(*
 value rec nat_mul_mod_lt a b c r =
   match a with
   | 0 → r
@@ -9,6 +10,7 @@ value rec nat_mul_mod_lt a b c r =
       nat_mul_mod_lt a' b c ((r + b) mod c)
   end
 ;
+*)
 
 (* to be tested: primitive_root_mod 52784375983109; *)
 (*
@@ -27,6 +29,7 @@ let _ = Printf.eprintf "nat_mul_mod %d %d %d\n%!" a b c in
 ;
 *)
 
+(*
 value rec nat_mul_mod a b c =
 (*
 let _ = Printf.printf "nat_mul_mod %d %d %d\n%!" a b c in
@@ -39,6 +42,19 @@ let _ = Printf.printf "nat_mul_mod %d %d %d\n%!" a b c in
   else
     (* a * b mod c = a * (2 b' + 1) mod c = ((2 * a) b' + a) mod c *)
     (nat_mul_mod (2 * a mod c) (b / 2) c + a) mod c
+;
+*)
+
+value nat_mul_mod a b c =
+  let r = a * b mod c in
+  if r > 0 then r
+  else
+let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r in
+let r' =
+    ((2 * (max_int mod c)) mod c + (-r) mod c) mod c
+in
+let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r' in
+r'
 ;
 
 (*
