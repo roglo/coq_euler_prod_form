@@ -48,12 +48,26 @@ let _ = Printf.printf "nat_mul_mod %d %d %d\n%!" a b c in
 value nat_mul_mod a b c =
   let r = a * b mod c in
   if r > 0 then r
+  else if r = 0 then
+    if  (a = 0 || b = 0) then 0
+    else
+let r' =
+      (max_int mod c + 1) mod c
+in
+let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r' in
+r'
   else
-let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r in
+let ov = max_int + 2 + r in
+let r' = (max_int mod c + ov mod c) mod c in
+let _ = Printf.eprintf "%d * %d mod %d = %d (ov = %d)\n%!" a b c r' ov in
+(*
 let r' =
     ((2 * (max_int mod c)) mod c + (-r) mod c) mod c
 in
 let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r' in
+let _ = Printf.eprintf "overflow = %d\n%!" ov in
+r'
+*)
 r'
 ;
 
@@ -87,7 +101,6 @@ value rec nat_pow_mod_loop a b c r =
   end.
 *)
 
-(**)
 value rec nat_pow_mod_loop a b c =
   match b with
   | 0 → 1
@@ -100,10 +113,9 @@ let _ = Printf.eprintf "*** nat_pow_mod_loop %d %d %d\n%!" a b c in
       if b mod 2 = 0 then
         nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c
       else
-        (a * nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c) mod c
+        nat_mul_mod a (nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c) c
   end
 ;
-(**)
 
 value nat_pow_mod a b c =
 (*
@@ -177,6 +189,7 @@ value primitive_root_mod p = primitive_root_mod_loop p p 2;
 
 value sqrt_opp_1_mod p =
   let g = primitive_root_mod p in
+let _ = Printf.eprintf "primitive_root_mod %d = %d\n%!" p g in
   nat_pow_mod g ((p - 1) / 4) p
 ;
 
