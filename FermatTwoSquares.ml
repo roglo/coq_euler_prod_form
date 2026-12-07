@@ -16,7 +16,37 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
   235956232074457457=478313849²+84688216²
   mais, sur notre répertoire :
   $ ./fermat_2sq.out 235956232074457457
-  ne répond rien *)
+  ne répond rien.
+  Sous le toplevel, j'obtiens :
+  # sqrt_opp_1_mod 235956232074457457;
+  - : int = 219661298626971628
+  Ça semble bon parce que son carré plus 1 est divisible par
+  235956232074457457. Vérifié dans "factor". C'est marrant, parce
+  que le mieux est d'utiliser le crible quadratique :
+  $ ./factor -qs '219661298626971628*219661298626971628+1'
+  48251086114487607624399710316970385:
+    {5 17} 2405784461170333* 235956232074457457*
+  Et t'as vu ? On retrouve que c'est bien un multiple du nombre, mais
+  un chié multiple puisque c'est 5x17x un gros nombre premier.
+
+  Donc, jusque là, c'est bon. Cependant mon mul_add_div ne fonctionne pas :
+  # value p = 235956232074457457;
+  value p : int = 235956232074457457
+  # value i = sqrt_opp_1_mod p;
+  value i : int = 219661298626971628
+  # mul_add_div i i 1 p;
+  - : int = 204491679199478272
+
+  Ça devrait être 5x17x2405784461170333. Mais celui-ci vaut :
+  $ ./factor '5*17*2405784461170333'
+  204491679199478305: 5 17 2405784461170333*
+
+  204491679199478272 vs
+  204491679199478305
+
+  Proche mais faux, probablement à cause du calcul flottant.
+  Donc mul_add_div à revoir...
+ *)
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
