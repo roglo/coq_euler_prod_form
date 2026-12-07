@@ -15,6 +15,10 @@ value nat_mul_mod a b c =
 
 value mul_add_div a b c d = ((a * b + c) / d);
 
+value mul_add_div a b c d =
+  int_of_float ((float a *. float b +. float c) /. float d +. 0.5)
+;
+
 value rec nat_pow_mod a b c =
   match b with
   | 0 → Some 1
@@ -159,7 +163,6 @@ value rec resolve_2sq_loop it (n : int) =
   | 0 → []
   | _ →
       let it' = it - 1 in
-let _ = Printf.eprintf "call to prime_decomp_with_power %d\n%!" n in
       let pd = prime_decomp_with_power n in
       if List.exists (fun (p, k) → p mod 4 = 3 && k mod 2 = 1) pd then
         []
