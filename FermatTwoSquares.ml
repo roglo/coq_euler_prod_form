@@ -3,34 +3,26 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 (* to be tested: primitive_root_mod 52784375983109; *)
 
 value nat_mul_mod a b c =
-  let r = a * b mod c in
-  if r > 0 then r
-  else if r = 0 then
-    if  (a = 0 || b = 0) then 0
-    else
-let r' =
-      (max_int mod c + 1) mod c
-in
-r'
-  else
-let ov = max_int + 2 + r in
-let r' = (max_int mod c + ov mod c) mod c in
-r'
+  if b < max_int / a then Some (a * b mod c) else None
 ;
 
-value rec nat_pow_mod_loop a b c =
+value rec nat_pow_mod a b c =
   match b with
-  | 0 → 1
+  | 0 → Some 1
   | _ →
-      if b mod 2 = 0 then
-        nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c
-      else
-        nat_mul_mod a (nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c) c
+      match nat_mul_mod a a c with
+      | Some aac →
+          if b mod 2 = 0 then
+            nat_pow_mod aac (b / 2) c
+          else
+            match nat_pow_mod aac (b / 2) c with
+            | Some aac2 → nat_mul_mod a aac2 c
+            | None → None
+            end
+      | None → None
+      end
   end
 ;
-
-value nat_pow_mod a b c =
-  nat_pow_mod_loop a b c;
 
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
@@ -77,7 +69,13 @@ value prime_decomp_with_power n = list_regroup (prime_decomp n);
 
 value is_primitive_root_mod p g =
   List.for_all
-    (fun q → nat_pow_mod g ((p - 1) / q) p <> 1)
+    (fun q →
+       match nat_pow_mod g ((p - 1) / q) p with
+       | Some 1 → False
+       | Some _ → True
+       | None →
+           failwith (Printf.sprintf "is_primitive_root %d %d overflow" p g)
+       end)
     (list_uniq (fun x y → x = y) (prime_decomp (p - 1)))
 ;
 
@@ -202,16 +200,17 @@ and resolve_2sq_loop_for_prime it p =
         let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
-        let m = (i * i + 1) / p in
-        if m = 1 then Some (i, 1)
-        else
-          let xyl = resolve_2sq_loop it' m in
-          resolve_2sq_from_list i m xyl
+        match i with
+        | Some i →
+            let m = (i * i + 1) / p in
+            if m = 1 then Some (i, 1)
+            else
+              let xyl = resolve_2sq_loop it' m in
+              resolve_2sq_from_list i m xyl
+        | None → None
+        end
   end
 ;
-
-(* problem with 393097: should work but doesn't
-   seems that i² is not equal to -1 *)
 
 value resolve_2sq n =
   if n = 1 then [(1, 0)] else resolve_2sq_loop n n
