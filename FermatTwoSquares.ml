@@ -5,11 +5,18 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
 (* to be tested: primitive_root_mod 52784375983109; *)
-(* tester /fermat_2sq.out 943824928297829827 -f
-   il semble qu'il manque une valeur, par rappport à ./resolve_2sq *)
-(* ah oui, si on regarde le quart de 943824928297829828
-   on tombe sur un nombre "probablement premier" que cette version-ci
-   ne teste pas *)
+(* tester ./fermat_2sq.out 943824928297829828 : ne marche pas
+   alors qu'avec mon resolve_2sq de répertoire factor, ça marche
+   et ça donne, même :
+     943824928297829828=956627698²+169376432²
+  ah oui, si on regarde le quart de 943824928297829828
+  on tombe sur un nombre "probablement premier" que cette version-ci
+  ne teste pas
+  $ ./resolve_2sq 235956232074457457
+  235956232074457457=478313849²+84688216²
+  mais, sur notre répertoire :
+  $ ./fermat_2sq.out 235956232074457457
+  ne répond rien *)
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
