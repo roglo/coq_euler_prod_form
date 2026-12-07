@@ -7,15 +7,13 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
    on tombe sur un nombre "probablement premier" que cette version-ci
    ne teste pas *)
 
-value rec nat_mul_mod_loop a b c =
+value rec nat_mul_mod a b c =
   if a = 0 || b = 0 then 0
   else if a = 1 then b mod c
   else if b = 1 then a mod c
-  else if b mod 2 = 0 then nat_mul_mod_loop (a * 2 mod c) (b / 2) c
-  else (nat_mul_mod_loop (a * 2 mod c) (b / 2) c + a) mod c
+  else if b mod 2 = 0 then nat_mul_mod (a * 2 mod c) (b / 2) c
+  else (nat_mul_mod (a * 2 mod c) (b / 2) c + a) mod c
 ;
-
-value nat_mul_mod a b c = Some (nat_mul_mod_loop a b c);
 
 value mul_add_div a b c d = (a * b + c) / d;
 
@@ -25,19 +23,14 @@ value mul_add_div a b c d =
 
 value rec nat_pow_mod a b c =
   match b with
-  | 0 → Some 1
+  | 0 → 1
   | _ →
-      match nat_mul_mod a a c with
-      | Some aac →
-          if b mod 2 = 0 then
-            nat_pow_mod aac (b / 2) c
-          else
-            match nat_pow_mod aac (b / 2) c with
-            | Some aac2 → nat_mul_mod a aac2 c
-            | None → None
-            end
-      | None → None
-      end
+      let aac = nat_mul_mod a a c in
+      if b mod 2 = 0 then
+        nat_pow_mod aac (b / 2) c
+      else
+        let aac2 = nat_pow_mod aac (b / 2) c in
+        nat_mul_mod a aac2 c
   end
 ;
 
@@ -85,14 +78,7 @@ value list_regroup (la : list _) =
 value prime_decomp_with_power n = list_regroup (prime_decomp n);
 
 value is_primitive_root_mod p g =
-  List.for_all
-    (fun q →
-       match nat_pow_mod g ((p - 1) / q) p with
-       | Some 1 → False
-       | Some _ → True
-       | None →
-           failwith (Printf.sprintf "is_primitive_root %d %d overflow" p g)
-       end)
+  List.for_all (fun q → nat_pow_mod g ((p - 1) / q) p <> 1)
     (list_uniq (fun x y → x = y) (prime_decomp (p - 1)))
 ;
 
@@ -219,16 +205,11 @@ and resolve_2sq_loop_for_prime it p =
         let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
-        match i with
-        | Some i →
-            let m = mul_add_div i i 1 p in
-if m < 0 then failwith (Printf.sprintf  "i² + 1 overflows for p = %d i = %d\n%!" p i) else
-            if m = 1 then Some (i, 1)
-            else
-              let xyl = resolve_2sq_loop it' m in
-              resolve_2sq_from_list i m xyl
-        | None → None
-        end
+        let m = mul_add_div i i 1 p in
+        if m = 1 then Some (i, 1)
+        else
+          let xyl = resolve_2sq_loop it' m in
+          resolve_2sq_from_list i m xyl
   end
 ;
 
