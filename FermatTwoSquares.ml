@@ -1,49 +1,6 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
-(*
-value rec nat_mul_mod_lt a b c r =
-  match a with
-  | 0 → r
-  | _ →
-      let a' = a - 1 in
-      (* a.b mod c = (a'+1).b mod c = (a'.b mod c + b) mod c *)
-      nat_mul_mod_lt a' b c ((r + b) mod c)
-  end
-;
-*)
-
 (* to be tested: primitive_root_mod 52784375983109; *)
-(*
-# value p = 52784375983109;
-value p : int = 52784375983109
-# value i = sqrt_opp_1_mod p;
-value i : int = 16495072609129
-Mais devrait répondre (d'après le resolve_2sq du répertoire "factor" :
-10585218989955
-*)
-
-(*
-value nat_mul_mod a b c =
-let _ = Printf.eprintf "nat_mul_mod %d %d %d\n%!" a b c in
-  if a < b then nat_mul_mod_lt a b c 0 else nat_mul_mod_lt b a c 0
-;
-*)
-
-(*
-value rec nat_mul_mod a b c =
-(*
-let _ = Printf.printf "nat_mul_mod %d %d %d\n%!" a b c in
-*)
-  if b = 0 then 1
-  else if b = 1 then a mod c
-  else if b mod 2 = 0 then
-    (* a * b mod c = 2 * a * (b / 2) mod c = (2 * a) * (b / 2) mod c *)
-    nat_mul_mod (2 * a mod c) (b / 2) c
-  else
-    (* a * b mod c = a * (2 b' + 1) mod c = ((2 * a) b' + a) mod c *)
-    (nat_mul_mod (2 * a mod c) (b / 2) c + a) mod c
-;
-*)
 
 value nat_mul_mod a b c =
   let r = a * b mod c in
@@ -54,62 +11,17 @@ value nat_mul_mod a b c =
 let r' =
       (max_int mod c + 1) mod c
 in
-let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r' in
 r'
   else
 let ov = max_int + 2 + r in
 let r' = (max_int mod c + ov mod c) mod c in
-let _ = Printf.eprintf "%d * %d mod %d = %d (ov = %d)\n%!" a b c r' ov in
-(*
-let r' =
-    ((2 * (max_int mod c)) mod c + (-r) mod c) mod c
-in
-let _ = Printf.eprintf "%d * %d mod %d = %d\n%!" a b c r' in
-let _ = Printf.eprintf "overflow = %d\n%!" ov in
-r'
-*)
 r'
 ;
-
-(*
-value nat_mul_mod a b c =
-  let r1 = nat_mul_mod a b c in
-  let r2 = a * b mod c in
-  if r1 = r2 then r1
-  else
-let _ = Printf.eprintf "nat_mul_mod %d %d %d = r1 %d = r2 %d\n%!" a b c r1 r2 in
-  failwith "glop"
-;
-*)
-
-(*
-value nat_mul_mod a b c =
-let _ = Printf.eprintf "nat_mul_mod %d %d %d\n%!" a b c in
-let _ = if c < 0 then failwith "pouet" else () in
-let r = nat_mul_mod a b c in
-let _ = Printf.eprintf "returns %d\n%!" r in
-let _ = if r < 0 then failwith "glop" else () in
-  r
-;
-*)
-
-(*
-value rec nat_pow_mod_loop a b c r =
-  match b with
-  | 0 → r
-  | _ → nat_pow_mod_loop a (b - 1) c (a * r mod c)
-  end.
-*)
 
 value rec nat_pow_mod_loop a b c =
   match b with
   | 0 → 1
   | _ →
-(*
-let _ = if c < 0 then
-let _ = Printf.eprintf "*** nat_pow_mod_loop %d %d %d\n%!" a b c in
-  failwith "nat_pow_mod_loop" else () in
-*)
       if b mod 2 = 0 then
         nat_pow_mod_loop (nat_mul_mod a a c) (b / 2) c
       else
@@ -118,13 +30,7 @@ let _ = Printf.eprintf "*** nat_pow_mod_loop %d %d %d\n%!" a b c in
 ;
 
 value nat_pow_mod a b c =
-(*
-let _ = Printf.eprintf "nat_pow_mod %d %d %d\n%!" a b c in
-*)
-let _ = if c < 0 then
-let _ = Printf.eprintf "***** nat_pow_mod %d %d %d\n%!" a b c in
-  failwith "nat_pow_mod" else () in
-  nat_pow_mod_loop a b c (*1*);
+  nat_pow_mod_loop a b c;
 
 value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
@@ -189,7 +95,6 @@ value primitive_root_mod p = primitive_root_mod_loop p p 2;
 
 value sqrt_opp_1_mod p =
   let g = primitive_root_mod p in
-let _ = Printf.eprintf "primitive_root_mod %d = %d\n%!" p g in
   nat_pow_mod g ((p - 1) / 4) p
 ;
 
@@ -297,8 +202,6 @@ and resolve_2sq_loop_for_prime it p =
         let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
-(* for big i, i² can overflow
-   is there a way to compute (i * i + 1) / p without overflowing? *)
         let m = (i * i + 1) / p in
         if m = 1 then Some (i, 1)
         else
@@ -352,7 +255,7 @@ value main () = do {
       resolve_and_print n;
       loop (n + 1)
     }
-  else (* from.val = False && arg_number.val = Some n *)
+  else
     resolve_and_print n;
 };
 
