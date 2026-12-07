@@ -81,6 +81,9 @@ value mul_add_1_div a b c =
    donne a * b / c + 1 *)
 
 (* a² / b *)
+(* knowing that it is called with:
+   - a < b
+   - a²+1 divisible by b *)
 value squ_div a b =
   if a < sqrt_max_int then a * a / b
   else failwith "squ_div_loop not yet implemented"
