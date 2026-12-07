@@ -83,7 +83,7 @@ value mul_add_1_div a b c =
 (* (a * b) / c *)
 value mul_div a b c =
   if a < sqrt_max_int && b < sqrt_max_int then a * b / c
-  else failwith "mul_div not yet implemented"
+  else failwith "mul_div_loop not yet implemented"
 ;
 
 value rec nat_pow_mod a b c =
