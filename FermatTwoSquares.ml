@@ -78,12 +78,12 @@ value mul_add_1_div a b c =
 ;
 *)
 (* sachant qu'on l'appelle avec un a * b + 1 divisible par c, ça
-   donne a * b / d + 1 *)
+   donne a * b / c + 1 *)
 
-(* (a * b) / c *)
-value mul_div a b c =
-  if a < sqrt_max_int && b < sqrt_max_int then a * b / c
-  else failwith "mul_div_loop not yet implemented"
+(* a² / b *)
+value squ_div a b =
+  if a < sqrt_max_int then a * a / b
+  else failwith "squ_div_loop not yet implemented"
 ;
 
 value rec nat_pow_mod a b c =
@@ -270,7 +270,7 @@ and resolve_2sq_loop_for_prime it p =
         let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
-        let m = mul_div i i p + 1 in
+        let m = squ_div i p + 1 in
         if m = 1 then Some (i, 1)
         else
           let xyl = resolve_2sq_loop it' m in
