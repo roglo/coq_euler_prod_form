@@ -1,3 +1,7 @@
+(* Find the two squares of Fermat two squares' theorem
+   Code stolen from the Rocq version and rewritten in OCaml
+   in order to try to ameliorate and simplify it. *)
+
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
 (* to be tested: primitive_root_mod 52784375983109; *)
