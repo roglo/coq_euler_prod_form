@@ -58,6 +58,7 @@ value rec nat_mul_mod_loop a b c =
   else (nat_mul_mod_loop (a * 2 mod c) (b / 2) c + a) mod c
 ;
 
+(* a * b mod c *)
 value nat_mul_mod a b c =
   if a < sqrt_max_int && b < sqrt_max_int then a * b mod c
   else nat_mul_mod_loop a b c
@@ -65,8 +66,24 @@ value nat_mul_mod a b c =
 
 value mul_add_div a b c d = (a * b + c) / d;
 
+(* (a * b + c) / d *)
 value mul_add_div a b c d =
   int_of_float ((float a *. float b +. float c) /. float d +. 0.5)
+;
+
+(* (a * b + 1) / c *)
+(*
+value mul_add_1_div a b c =
+  int_of_float ((float a *. float b +. 1.) /. float c +. 0.5)
+;
+*)
+(* sachant qu'on l'appelle avec un a * b + 1 divisible par c, ça
+   donne a * b / d + 1 *)
+
+(* (a * b) / c *)
+value mul_div a b c =
+  if a < sqrt_max_int && b < sqrt_max_int then a * b / c
+  else failwith "mul_div not yet implemented"
 ;
 
 value rec nat_pow_mod a b c =
@@ -253,7 +270,7 @@ and resolve_2sq_loop_for_prime it p =
         let i = sqrt_opp_1_mod p in
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
-        let m = mul_add_div i i 1 p in
+        let m = mul_div i i p + 1 in
         if m = 1 then Some (i, 1)
         else
           let xyl = resolve_2sq_loop it' m in
