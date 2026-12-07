@@ -6,6 +6,15 @@ value nat_mul_mod a b c =
   if b < max_int / a then Some (a * b mod c) else None
 ;
 
+(**)
+value nat_mul_mod a b c =
+  let q = int_of_float (float a *. float b /. float c) in
+  Some (a * b - q * c)
+;
+(**)
+
+value mul_add_div a b c d = ((a * b + c) / d);
+
 value rec nat_pow_mod a b c =
   match b with
   | 0 → Some 1
@@ -89,7 +98,9 @@ value rec primitive_root_mod_loop it p g =
   end
 ;
 
-value primitive_root_mod p = primitive_root_mod_loop p p 2;
+value primitive_root_mod p =
+  primitive_root_mod_loop p p 2
+;
 
 value sqrt_opp_1_mod p =
   let g = primitive_root_mod p in
@@ -148,6 +159,7 @@ value rec resolve_2sq_loop it (n : int) =
   | 0 → []
   | _ →
       let it' = it - 1 in
+let _ = Printf.eprintf "call to prime_decomp_with_power %d\n%!" n in
       let pd = prime_decomp_with_power n in
       if List.exists (fun (p, k) → p mod 4 = 3 && k mod 2 = 1) pd then
         []
@@ -202,7 +214,8 @@ and resolve_2sq_loop_for_prime it p =
         (* i²+1 = m * p *)
         match i with
         | Some i →
-            let m = (i * i + 1) / p in
+            let m = mul_add_div i i 1 p in
+if m < 0 then failwith (Printf.sprintf  "i² + 1 overflows for p = %d i = %d\n%!" p i) else
             if m = 1 then Some (i, 1)
             else
               let xyl = resolve_2sq_loop it' m in
