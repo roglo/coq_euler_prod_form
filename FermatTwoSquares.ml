@@ -3,6 +3,9 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 (* to be tested: primitive_root_mod 52784375983109; *)
 (* tester /fermat_2sq.out 943824928297829827 -f
    il semble qu'il manque une valeur, par rappport à ./resolve_2sq *)
+(* ah oui, si on regarde le quart de 943824928297829828
+   on tombe sur un nombre "probablement premier" que cette version-ci
+   ne teste pas *)
 
 value rec nat_mul_mod_loop a b c =
   if a = 0 || b = 0 then 0
