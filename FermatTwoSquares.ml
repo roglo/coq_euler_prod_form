@@ -1,19 +1,20 @@
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
 (* to be tested: primitive_root_mod 52784375983109; *)
+(* tester /fermat_2sq.out 943824928297829827 -f
+   il semble qu'il manque une valeur, par rappport à ./resolve_2sq *)
 
-value nat_mul_mod a b c =
-  if b < max_int / a then Some (a * b mod c) else None
+value rec nat_mul_mod_loop a b c =
+  if a = 0 || b = 0 then 0
+  else if a = 1 then b mod c
+  else if b = 1 then a mod c
+  else if b mod 2 = 0 then nat_mul_mod_loop (a * 2 mod c) (b / 2) c
+  else (nat_mul_mod_loop (a * 2 mod c) (b / 2) c + a) mod c
 ;
 
-(**)
-value nat_mul_mod a b c =
-  let q = int_of_float (float a *. float b /. float c) in
-  Some (a * b - q * c)
-;
-(**)
+value nat_mul_mod a b c = Some (nat_mul_mod_loop a b c);
 
-value mul_add_div a b c d = ((a * b + c) / d);
+value mul_add_div a b c d = (a * b + c) / d;
 
 value mul_add_div a b c d =
   int_of_float ((float a *. float b +. float c) /. float d +. 0.5)
