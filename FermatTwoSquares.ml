@@ -7,12 +7,19 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
    on tombe sur un nombre "probablement premier" que cette version-ci
    ne teste pas *)
 
-value rec nat_mul_mod a b c =
+value sqrt_max_int = int_of_float (sqrt (float max_int));
+
+value rec nat_mul_mod_loop a b c =
   if a = 0 || b = 0 then 0
   else if a = 1 then b mod c
   else if b = 1 then a mod c
-  else if b mod 2 = 0 then nat_mul_mod (a * 2 mod c) (b / 2) c
-  else (nat_mul_mod (a * 2 mod c) (b / 2) c + a) mod c
+  else if b mod 2 = 0 then nat_mul_mod_loop (a * 2 mod c) (b / 2) c
+  else (nat_mul_mod_loop (a * 2 mod c) (b / 2) c + a) mod c
+;
+
+value nat_mul_mod a b c =
+  if a < sqrt_max_int && b < sqrt_max_int then a * b mod c
+  else nat_mul_mod_loop a b c
 ;
 
 value mul_add_div a b c d = (a * b + c) / d;
