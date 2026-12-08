@@ -89,11 +89,17 @@ value squ_div a b =
   else failwith "squ_div_loop not yet implemented"
 ;
 
+(*
 value max_for_mul2 = max_int / 2;
+*)
 
 value mul2 a b =
-  if max_for_mul2 < a then failwith "mul2: 1st arg too big"
+  if a < 0 then failwith "mul2: negative 1st factor"
+  else if b < 0 then failwith "mul2: negative 2nd factor"
+(*
+  else if max_for_mul2 < a then failwith "mul2: 1st arg too big"
   else if max_for_mul2 < b then failwith "mul2: 2nd arg too big"
+*)
   else
     let a1 = a mod sqrt_max_int in
     let a2 = a / sqrt_max_int in
@@ -102,10 +108,14 @@ value mul2 a b =
     (* a = a2 * r + a1
        b = b2 * r + b1
        a * b = (a2 * b2) * r² + (a2 * b1 + a1 * b2) * r + a1 * b1) *)
-    let c3 = a2 * b2 in
-    let c2 = a2 * b1 + a1 * b2 in
-    let c1 = a1 * b1 in
-    (c3, c2, c1)
+    let d1 = a1 * b1 in
+    let c1 = d1 mod sqrt_max_int in
+    let d2 = a2 * b1 + a1 * b2 + d1 / sqrt_max_int in
+    let c2 = d2 mod sqrt_max_int in
+    let d3 = a2 * b2 + d2 / sqrt_max_int in
+    let c3 = d3 mod sqrt_max_int in
+    let c4 = d3 / sqrt_max_int in
+    (c4, c3, c2, c1)
 ;
 
 value split a =
