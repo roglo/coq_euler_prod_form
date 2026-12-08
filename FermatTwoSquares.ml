@@ -89,43 +89,41 @@ value squ_div a b =
   else failwith "squ_div_loop not yet implemented"
 ;
 
-(* (a * b + 1) / c *)
+(* (a * b + c) / d *)
 (*
-(* to be called with a < c and b < c
-   and (a * b + 1) divisible by c *)
-value rec mul_add_1_div a b c =
+(* to be called with a < d, b < d, c < d
+   and (a * b + c) divisible by d *)
+value rec mul_add_1_div a b c d =
   if a = 0 || b = 0 then 0
-  else if a = 1 then (b + 1) / c
-  else if b = 1 then (a + 1) / c
+  else if a = 1 then (b + c) / d
+  else if b = 1 then (a + c) / d
   else if b mod 2 = 0 then
     let a' = a * 2 in
     let b' = b / 2 in
-    (* (a * b + 1) / c =
-       (a * 2 * b' + 1) / c =
-       (a' * b' + 1) / c *)
-    if a' < c then mul_add_1_div a' b' c
+    (* (a * b + c) / d =
+       (a * 2 * b' + c) / d =
+       (a' * b' + c) / d *)
+    if a' < d then mul_add_1_div a' b' c d
     else
-      (* (a * b + 1) / c =
-         (a' * b' + 1) / c =
-         ((c + (a' - c)) * b' + 1) / c =
-         (c * b' + (a' - c) * b' + 1) / c =
-         b' + ((a' - c) * b' + 1) / c *)
-      b' + mul_add_1_div (a' - c) b' c
+      (* (a * b + c) / d =
+         (a' * b' + c) / d =
+         ((d + (a' - d)) * b' + c) / d =
+         (d * b' + (a' - d) * b' + c) / d =
+         b' + ((a' - d) * b' + c) / d *)
+      b' + mul_add_1_div (a' - d) b' c d
   else if a mod 2 = 0 then
     let a' = a / 2 in
     let b' = b' * 2 in
-    if b' < c then mul_add_1_div a' b' c
-    else a' + mul_add_1_div a' (b' - c) c
+    if b' < d then mul_add_1_div a' b' c d
+    else a' + mul_add_1_div a' (b' - d) c d
   else
     let a' = (a - 1) / 2 in
     let b' = (b - 1) / 2 in
-    (* (a * b + 1) / c =
-       ((2 * a' + 1) * (2 * b' + 1) + 1) / c =
-       (4 * a' * b' + 2 * (a' + b') + 2) / c =
-       2 * (2 * a' * b' + a' + b' + 1) / c *)
-... bon mais là, j'ai l'air d'un con...
-... faut peut-être que j'essaie de généraliser ce 1 avec
-... le calcul de (a * b + c) / d
+    (* (a * b + c) / d =
+       ((2 * a' + 1) * (2 * b' + 1) + c) / d =
+       (4 * a' * b' + 2 * (a' + b') + c + 1) / d =
+       (2 * (2 * a' * b' + a' + b') + c + 1) / d *)
+... bon, je le sens pas, ce truc
 *)
 
 value rec nat_pow_mod a b c =
