@@ -96,10 +96,6 @@ value max_for_mul2 = max_int / 2;
 value mul2 a b =
   if a < 0 then failwith "mul2: negative 1st factor"
   else if b < 0 then failwith "mul2: negative 2nd factor"
-(*
-  else if max_for_mul2 < a then failwith "mul2: 1st arg too big"
-  else if max_for_mul2 < b then failwith "mul2: 2nd arg too big"
-*)
   else
     let a1 = a mod sqrt_max_int in
     let a2 = a / sqrt_max_int in
