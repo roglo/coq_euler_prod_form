@@ -89,24 +89,31 @@ value squ_div a b =
   else failwith "squ_div_loop not yet implemented"
 ;
 
-(* bin non :
-# mul2 sqrt_max_int sqrt_max_int;
-- : (int * int) = (1, 0)
-# mul2 sqrt_max_int 1;
-- : (int * int) = (1, 0)
-*)
+value max_for_mul2 = max_int / 2;
+
 value mul2 a b =
-  let a1 = a mod sqrt_max_int in
-  let a2 = a / sqrt_max_int in
-  let b1 = b mod sqrt_max_int in
-  let b2 = b / sqrt_max_int in
-  (* a = a2 * r + a1
-     b = b2 * r + b1
-     a * b = (a2 * b2) * m + (a2 * b1 + a1 * b2) * r + a1 * b1) *)
-  let c2 = a2 * b2 in
-  let c1 = (a2 * b1 + a1 * b2) * sqrt_max_int + a1 * b1 in
-  if c1 < sqrt_max_int then (c2, c1)
-  else (c2 + c1 / sqrt_max_int, c1 mod sqrt_max_int)
+  if max_for_mul2 < a then failwith "mul2: 1st arg too big"
+  else if max_for_mul2 < b then failwith "mul2: 2nd arg too big"
+  else
+    let a1 = a mod sqrt_max_int in
+    let a2 = a / sqrt_max_int in
+    let b1 = b mod sqrt_max_int in
+    let b2 = b / sqrt_max_int in
+    (* a = a2 * r + a1
+       b = b2 * r + b1
+       a * b = (a2 * b2) * r² + (a2 * b1 + a1 * b2) * r + a1 * b1) *)
+    let c3 = a2 * b2 in
+    let c2 = a2 * b1 + a1 * b2 in
+    let c1 = a1 * b1 in
+    (c3, c2, c1)
+;
+
+value split a =
+  if a < 0 then failwith "split"
+  else
+    let a1 = a mod sqrt_max_int in
+    let a2 = a / sqrt_max_int in
+    (0, a2, a1)
 ;
 
 (* (a * b + c) / d *)
