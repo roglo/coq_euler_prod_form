@@ -89,6 +89,26 @@ value squ_div a b =
   else failwith "squ_div_loop not yet implemented"
 ;
 
+(* bin non :
+# mul2 sqrt_max_int sqrt_max_int;
+- : (int * int) = (1, 0)
+# mul2 sqrt_max_int 1;
+- : (int * int) = (1, 0)
+*)
+value mul2 a b =
+  let a1 = a mod sqrt_max_int in
+  let a2 = a / sqrt_max_int in
+  let b1 = b mod sqrt_max_int in
+  let b2 = b / sqrt_max_int in
+  (* a = a2 * r + a1
+     b = b2 * r + b1
+     a * b = (a2 * b2) * m + (a2 * b1 + a1 * b2) * r + a1 * b1) *)
+  let c2 = a2 * b2 in
+  let c1 = (a2 * b1 + a1 * b2) * sqrt_max_int + a1 * b1 in
+  if c1 < sqrt_max_int then (c2, c1)
+  else (c2 + c1 / sqrt_max_int, c1 mod sqrt_max_int)
+;
+
 (* (a * b + c) / d *)
 (*
 (* to be called with a < d, b < d, c < d
