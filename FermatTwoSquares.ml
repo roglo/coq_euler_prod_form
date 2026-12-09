@@ -130,7 +130,6 @@ value mul_in_radix r a b =
   | l → l
   end
 ;
-(* mul_in_radix 10 10 10 *)
 
 value mul2 r a b =
   if r < 1 then invalid_arg "mul2: bad radix"
