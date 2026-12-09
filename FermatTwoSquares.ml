@@ -89,9 +89,13 @@ value squ_div a b =
   else failwith "squ_div_loop not yet implemented"
 ;
 
-(*
-value max_for_mul2 = max_int / 2;
-*)
+value nat_in_radix r a =
+  if r < 2 then invalid_arg "nat_to_radix"
+  else
+    loop [] a where rec loop l a =
+      if a = 0 then l
+      else loop [a mod r :: l] (a / r)
+;
 
 value mul2 r a b =
   if r < 1 then invalid_arg "mul2: bad radix"
