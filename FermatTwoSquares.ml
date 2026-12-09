@@ -101,25 +101,29 @@ value mul_in_radix r a b =
   let la = List.rev (nat_in_radix r a) in
   let lb = List.rev (nat_in_radix r b) in
   List.rev (loop 0 0) where rec loop carry i =
+let _ = Printf.eprintf "i=%d carry=%d\n%!" i carry in
     if i ≥ List.length la && i ≥ List.length lb then
       if carry = 0 then [] else [carry]
     else
       let acc =
-        loop2 0 0 where rec loop2 acc j =
+        loop2 carry 0 where rec loop2 acc j =
           if j > i then acc
           else
             match List.nth_opt la j with
             | Some x →
+let _ = Printf.eprintf "la.[%d] = %d\n%!" j x in
                 match List.nth_opt lb (i - j) with
-                | Some y → loop2 (acc + x * y) (j + 1)
-                | None → acc
+                | Some y →
+let _ = Printf.eprintf "lb.[%d] = %d\n%!" (i - j) y in
+                    loop2 (acc + x * y) (j + 1)
+                | None → loop2 acc (j + 1)
                 end
-            | None → acc
+            | None → loop2 acc (j + 1)
             end
       in
       [acc mod r :: loop (acc / r) (i + 1)]
 ;
-(* mul_in_radix 10 10 9 *)
+(* mul_in_radix 10 10 10 *)
 
 value mul2 r a b =
   if r < 1 then invalid_arg "mul2: bad radix"
