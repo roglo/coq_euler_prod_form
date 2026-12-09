@@ -93,33 +93,26 @@ value squ_div a b =
 value max_for_mul2 = max_int / 2;
 *)
 
-value mul2 a b =
-  if a < 0 then failwith "mul2: negative 1st factor"
-  else if b < 0 then failwith "mul2: negative 2nd factor"
+value mul2 r a b =
+  if r < 1 then invalid_arg "mul2: bad radix"
+  else if a < 0 then invalid_arg "mul2: negative 1st factor"
+  else if b < 0 then invalid_arg "mul2: negative 2nd factor"
   else
-    let a1 = a mod sqrt_max_int in
-    let a2 = a / sqrt_max_int in
-    let b1 = b mod sqrt_max_int in
-    let b2 = b / sqrt_max_int in
+    let a1 = a mod r in
+    let a2 = a / r in
+    let b1 = b mod r in
+    let b2 = b / r in
     (* a = a2 * r + a1
        b = b2 * r + b1
        a * b = (a2 * b2) * r² + (a2 * b1 + a1 * b2) * r + a1 * b1) *)
     let d1 = a1 * b1 in
-    let c1 = d1 mod sqrt_max_int in
-    let d2 = a2 * b1 + a1 * b2 + d1 / sqrt_max_int in
-    let c2 = d2 mod sqrt_max_int in
-    let d3 = a2 * b2 + d2 / sqrt_max_int in
-    let c3 = d3 mod sqrt_max_int in
-    let c4 = d3 / sqrt_max_int in
+    let c1 = d1 mod r in
+    let d2 = a2 * b1 + a1 * b2 + d1 / r in
+    let c2 = d2 mod r in
+    let d3 = a2 * b2 + d2 / r in
+    let c3 = d3 mod r in
+    let c4 = d3 / r in
     (c4, c3, c2, c1)
-;
-
-value split a =
-  if a < 0 then failwith "split"
-  else
-    let a1 = a mod sqrt_max_int in
-    let a2 = a / sqrt_max_int in
-    (0, a2, a1)
 ;
 
 (* (a * b + c) / d *)
