@@ -64,21 +64,10 @@ value nat_mul_mod a b c =
   else nat_mul_mod_loop a b c
 ;
 
-value mul_add_div a b c d = (a * b + c) / d;
-
 (* (a * b + c) / d *)
 value mul_add_div a b c d =
   int_of_float ((float a *. float b +. float c) /. float d +. 0.5)
 ;
-
-(* (a * b + 1) / c *)
-(*
-value mul_add_1_div a b c =
-  int_of_float ((float a *. float b +. 1.) /. float c +. 0.5)
-;
-*)
-(* sachant qu'on l'appelle avec un a * b + 1 divisible par c, ça
-   donne a * b / c + 1 *)
 
 (* a² / b *)
 (* knowing that it is called with:
@@ -100,9 +89,10 @@ value nat_in_radix r a =
 value mul_in_radix r a b =
   let la = List.rev (nat_in_radix r a) in
   let lb = List.rev (nat_in_radix r b) in
+  let len = List.length la + List.length lb in
   let rev_lc =
     loop 0 0 where rec loop carry i =
-      if i ≥ List.length la + List.length lb then
+      if i ≥ len then
         if carry = 0 then [] else [carry]
       else
         let acc =
@@ -131,64 +121,7 @@ value mul_in_radix r a b =
   end
 ;
 
-value mul2 r a b =
-  if r < 1 then invalid_arg "mul2: bad radix"
-  else if a < 0 then invalid_arg "mul2: negative 1st factor"
-  else if b < 0 then invalid_arg "mul2: negative 2nd factor"
-  else
-    let a1 = a mod r in
-    let a2 = a / r in
-    let b1 = b mod r in
-    let b2 = b / r in
-    (* a = a2 * r + a1
-       b = b2 * r + b1
-       a * b = (a2 * b2) * r² + (a2 * b1 + a1 * b2) * r + a1 * b1) *)
-    let d1 = a1 * b1 in
-    let c1 = d1 mod r in
-    let d2 = a2 * b1 + a1 * b2 + d1 / r in
-    let c2 = d2 mod r in
-    let d3 = a2 * b2 + d2 / r in
-    let c3 = d3 mod r in
-    let c4 = d3 / r in
-    (c4, c3, c2, c1)
-;
-
 (* (a * b + c) / d *)
-(*
-(* to be called with a < d, b < d, c < d
-   and (a * b + c) divisible by d *)
-value rec mul_add_1_div a b c d =
-  if a = 0 || b = 0 then 0
-  else if a = 1 then (b + c) / d
-  else if b = 1 then (a + c) / d
-  else if b mod 2 = 0 then
-    let a' = a * 2 in
-    let b' = b / 2 in
-    (* (a * b + c) / d =
-       (a * 2 * b' + c) / d =
-       (a' * b' + c) / d *)
-    if a' < d then mul_add_1_div a' b' c d
-    else
-      (* (a * b + c) / d =
-         (a' * b' + c) / d =
-         ((d + (a' - d)) * b' + c) / d =
-         (d * b' + (a' - d) * b' + c) / d =
-         b' + ((a' - d) * b' + c) / d *)
-      b' + mul_add_1_div (a' - d) b' c d
-  else if a mod 2 = 0 then
-    let a' = a / 2 in
-    let b' = b' * 2 in
-    if b' < d then mul_add_1_div a' b' c d
-    else a' + mul_add_1_div a' (b' - d) c d
-  else
-    let a' = (a - 1) / 2 in
-    let b' = (b - 1) / 2 in
-    (* (a * b + c) / d =
-       ((2 * a' + 1) * (2 * b' + 1) + c) / d =
-       (4 * a' * b' + 2 * (a' + b') + c + 1) / d =
-       (2 * (2 * a' * b' + a' + b') + c + 1) / d *)
-... bon, je le sens pas, ce truc
-*)
 
 value rec nat_pow_mod a b c =
   match b with
