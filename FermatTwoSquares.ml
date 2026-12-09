@@ -100,24 +100,35 @@ value nat_in_radix r a =
 value mul_in_radix r a b =
   let la = List.rev (nat_in_radix r a) in
   let lb = List.rev (nat_in_radix r b) in
-  List.rev (loop 0 0) where rec loop carry i =
-    if i ≥ List.length la + List.length lb then
-      if carry = 0 then [] else [carry]
-    else
-      let acc =
-        loop2 carry 0 where rec loop2 acc j =
-          if j > i then acc
-          else
-            match List.nth_opt la j with
-            | Some x →
-                match List.nth_opt lb (i - j) with
-                | Some y → loop2 (acc + x * y) (j + 1)
-                | None → loop2 acc (j + 1)
-                end
-            | None → loop2 acc (j + 1)
-            end
-      in
-      [acc mod r :: loop (acc / r) (i + 1)]
+  let rev_lc =
+    loop 0 0 where rec loop carry i =
+      if i ≥ List.length la + List.length lb then
+        if carry = 0 then [] else [carry]
+      else
+        let acc =
+          loop2 carry 0 where rec loop2 acc j =
+            if j > i then acc
+            else
+              match List.nth_opt la j with
+              | Some x →
+                  match List.nth_opt lb (i - j) with
+                  | Some y → loop2 (acc + x * y) (j + 1)
+                  | None → loop2 acc (j + 1)
+                  end
+              | None →
+                  match List.nth_opt lb (i - j) with
+                  | Some y → loop2 acc (j + 1)
+                  | None → failwith "fail"
+                  end
+              end
+
+        in
+        [acc mod r :: loop (acc / r) (i + 1)]
+  in
+  match List.rev rev_lc with
+  | [0 :: l] → l
+  | l → l
+  end
 ;
 (* mul_in_radix 10 10 10 *)
 
