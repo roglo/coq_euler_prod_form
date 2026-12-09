@@ -97,6 +97,30 @@ value nat_in_radix r a =
       else loop [a mod r :: l] (a / r)
 ;
 
+value mul_in_radix r a b =
+  let la = List.rev (nat_in_radix r a) in
+  let lb = List.rev (nat_in_radix r b) in
+  List.rev (loop 0 0) where rec loop carry i =
+    if i ≥ List.length la && i ≥ List.length lb then
+      if carry = 0 then [] else [carry]
+    else
+      let acc =
+        loop2 0 0 where rec loop2 acc j =
+          if j > i then acc
+          else
+            match List.nth_opt la j with
+            | Some x →
+                match List.nth_opt lb (i - j) with
+                | Some y → loop2 (acc + x * y) (j + 1)
+                | None → acc
+                end
+            | None → acc
+            end
+      in
+      [acc mod r :: loop (acc / r) (i + 1)]
+;
+(* mul_in_radix 10 10 9 *)
+
 value mul2 r a b =
   if r < 1 then invalid_arg "mul2: bad radix"
   else if a < 0 then invalid_arg "mul2: negative 1st factor"
