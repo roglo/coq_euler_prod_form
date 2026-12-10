@@ -81,32 +81,31 @@ value rec convol_prod la lb i acc j =
     end
 ;
 
-value mul_in_radix r la lb =
-  let la =
-    if fst la = r then List.rev (snd la)
-    else invalid_arg "mul_in_radix"
-  in
-  let lb =
-    if fst lb = r then List.rev (snd lb)
-    else invalid_arg "mul_in_radix"
-  in
-  let len = List.length la + List.length lb in
-  let rev_lc =
-    loop 0 0 where rec loop carry i =
-      if i ≥ len then
-        if carry = 0 then [] else [carry]
-      else
-        let acc = convol_prod la lb i carry 0 in
-        [acc mod r :: loop (acc / r) (i + 1)]
-  in
-  match List.rev rev_lc with
-  | [0 :: l] → (r, l)
-  | l → (r, l)
-  end
+value mul_in_radix la lb =
+  let (ra, la) = la in
+  let (rb, lb) = lb in
+  if ra <> rb then invalid_arg "mul_in_radix"
+  else
+    let la = List.rev la in
+    let lb = List.rev lb in
+    let r = ra in
+    let len = List.length la + List.length lb in
+    let rev_lc =
+      loop 0 0 where rec loop carry i =
+        if i ≥ len then
+          if carry = 0 then [] else [carry]
+        else
+          let acc = convol_prod la lb i carry 0 in
+          [acc mod r :: loop (acc / r) (i + 1)]
+    in
+    match List.rev rev_lc with
+    | [0 :: l] → (r, l)
+    | l → (r, l)
+    end
 ;
 
 value mul_rad r a b =
-  mul_in_radix r (nat_in_radix r a) (nat_in_radix r b)
+  mul_in_radix (nat_in_radix r a) (nat_in_radix r b)
 ;
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
