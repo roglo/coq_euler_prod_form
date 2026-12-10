@@ -112,21 +112,27 @@ value rec eucl_div_in_radix rla b =
   let (r, la) = rla in
   match la with
   | [a :: la1] →
+let _ = assert (a < r) in
       if a < b then
         match la1 with
         | [a2 :: la2] → eucl_div_in_radix (r, [a * r + a2 :: la2]) b
-        | [] → failwith "eucl_div_in_radix 4"
+        | [] →
+            let s = a mod b in
+            (r, [a / b], if s = 0 then [] else [a mod b])
         end
       else
         match la1 with
-        | [a2 :: la2] → failwith "eucl_div_in_radix 2"
+        | [a2 :: la2] →
+            let (_, q, s) =
+              eucl_div_in_radix (r, [a mod b * r + a2 :: la2]) b
+            in
+            (r, [a / b :: q], s)
         | [] → (r, [a / b], snd (nat_in_radix r (a mod b)))
         end
   | [] → (r, [], snd (nat_in_radix r 0))
   end
 ;
 (*
-eucl_div_in_radix (nat_in_radix 10 29) 3;
 eucl_div_in_radix (nat_in_radix 10 30) 3;
 *)
 
