@@ -64,6 +64,35 @@ value radix_conv r rla =
 ;
 *)
 
+value rec add_in_radix_loop r la lb =
+  match (la, lb) with
+  | ([a :: la'], [b :: lb']) →
+      let c = a + b in
+      if r ≤ c then
+        let la'' =
+          match la' with
+          | [a' :: la''] → [c / r + a' :: la'']
+          | [] → [c / r]
+          end
+        in
+        [c mod r :: add_in_radix_loop r la'' lb']
+      else [c :: add_in_radix_loop r la' lb']
+  | ([_ :: _], []) → la
+  | _ → lb
+  end
+;
+
+value add_in_radix rla rlb =
+  let (ra, la) = rla in
+  let (rb, lb) = rlb in
+  if ra <> rb then invalid_arg "add_in_radix"
+  else
+    let la = List.rev la in
+    let lb = List.rev lb in
+    let r = ra in
+    (r, List.rev (add_in_radix_loop r la lb))
+;
+
 value rec convol_prod la lb i acc j =
   if j > i then acc
   else
