@@ -52,9 +52,17 @@ value nat_in_radix r a =
   if r < 2 then invalid_arg "nat_to_radix"
   else
     loop [] a where rec loop l a =
-      if a = 0 then l
+      if a = 0 then (r, l)
       else loop [a mod r :: l] (a / r)
 ;
+
+(*
+value radix_conv r rla =
+  let (ra, la) = rla in
+  if r = ra then rla
+  else ... (to be completed)
+;
+*)
 
 value rec convol_prod la lb i acc j =
   if j > i then acc
@@ -74,9 +82,15 @@ value rec convol_prod la lb i acc j =
 ;
 
 value mul_in_radix r la lb =
+  let la =
+    if fst la = r then List.rev (snd la)
+    else invalid_arg "mul_in_radix"
+  in
+  let lb =
+    if fst lb = r then List.rev (snd lb)
+    else invalid_arg "mul_in_radix"
+  in
   let len = List.length la + List.length lb in
-  let la = List.rev la in
-  let lb = List.rev lb in
   let rev_lc =
     loop 0 0 where rec loop carry i =
       if i ≥ len then
@@ -86,8 +100,8 @@ value mul_in_radix r la lb =
         [acc mod r :: loop (acc / r) (i + 1)]
   in
   match List.rev rev_lc with
-  | [0 :: l] → l
-  | l → l
+  | [0 :: l] → (r, l)
+  | l → (r, l)
   end
 ;
 
