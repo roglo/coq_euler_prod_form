@@ -48,6 +48,49 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
   Donc mul_add_div à revoir...
  *)
 
+value nat_in_radix r a =
+  if r < 2 then invalid_arg "nat_to_radix"
+  else
+    loop [] a where rec loop l a =
+      if a = 0 then l
+      else loop [a mod r :: l] (a / r)
+;
+
+value rec convol_prod la lb i acc j =
+  if j > i then acc
+  else
+    match List.nth_opt la j with
+    | Some x →
+        match List.nth_opt lb (i - j) with
+        | Some y → convol_prod la lb i (acc + x * y) (j + 1)
+        | None → convol_prod la lb i acc (j + 1)
+        end
+    | None →
+        match List.nth_opt lb (i - j) with
+        | Some y → convol_prod la lb i acc (j + 1)
+        | None → failwith "fail"
+        end
+    end
+;
+
+value mul_in_radix r a b =
+  let la = List.rev (nat_in_radix r a) in
+  let lb = List.rev (nat_in_radix r b) in
+  let len = List.length la + List.length lb in
+  let rev_lc =
+    loop 0 0 where rec loop carry i =
+      if i ≥ len then
+        if carry = 0 then [] else [carry]
+      else
+        let acc = convol_prod la lb i carry 0 in
+        [acc mod r :: loop (acc / r) (i + 1)]
+  in
+  match List.rev rev_lc with
+  | [0 :: l] → l
+  | l → l
+  end
+;
+
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
 value rec nat_mul_mod_loop a b c =
@@ -76,49 +119,6 @@ value mul_add_div a b c d =
 value squ_div a b =
   if a < sqrt_max_int then a * a / b
   else failwith "squ_div_loop not yet implemented"
-;
-
-value nat_in_radix r a =
-  if r < 2 then invalid_arg "nat_to_radix"
-  else
-    loop [] a where rec loop l a =
-      if a = 0 then l
-      else loop [a mod r :: l] (a / r)
-;
-
-value mul_in_radix r a b =
-  let la = List.rev (nat_in_radix r a) in
-  let lb = List.rev (nat_in_radix r b) in
-  let len = List.length la + List.length lb in
-  let rev_lc =
-    loop 0 0 where rec loop carry i =
-      if i ≥ len then
-        if carry = 0 then [] else [carry]
-      else
-        let acc =
-          loop2 carry 0 where rec loop2 acc j =
-            if j > i then acc
-            else
-              match List.nth_opt la j with
-              | Some x →
-                  match List.nth_opt lb (i - j) with
-                  | Some y → loop2 (acc + x * y) (j + 1)
-                  | None → loop2 acc (j + 1)
-                  end
-              | None →
-                  match List.nth_opt lb (i - j) with
-                  | Some y → loop2 acc (j + 1)
-                  | None → failwith "fail"
-                  end
-              end
-
-        in
-        [acc mod r :: loop (acc / r) (i + 1)]
-  in
-  match List.rev rev_lc with
-  | [0 :: l] → l
-  | l → l
-  end
 ;
 
 (* (a * b + c) / d *)
