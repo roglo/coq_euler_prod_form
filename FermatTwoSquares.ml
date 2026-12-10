@@ -49,7 +49,7 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
  *)
 
 value nat_in_radix r a =
-  if r < 2 then invalid_arg "nat_to_radix"
+  if r < 2 then invalid_arg "nat_in_radix"
   else
     loop [] a where rec loop l a =
       if a = 0 then (r, l)
@@ -104,23 +104,31 @@ value mul_in_radix la lb =
     end
 ;
 
-value eucl_div_in_radix rla b =
-  let (ra, la) = rla in
-  match la with
-  | [a :: la1] →
-      if a < b then failwith "eucl_div_in_radix 1"
-      else
-        match la1 with
-        | [a2 :: la2] → failwith "eucl_div_in_radix 2"
-        | [] → (ra, [a / b], snd (nat_in_radix ra (a mod b)))
-        end
-  | [] → (ra, [], snd (nat_in_radix ra 0))
-  end
-;
-
 value mul_rad r a b =
   mul_in_radix (nat_in_radix r a) (nat_in_radix r b)
 ;
+
+value rec eucl_div_in_radix rla b =
+  let (r, la) = rla in
+  match la with
+  | [a :: la1] →
+      if a < b then
+        match la1 with
+        | [a2 :: la2] → eucl_div_in_radix (r, [a * r + a2 :: la2]) b
+        | [] → failwith "eucl_div_in_radix 4"
+        end
+      else
+        match la1 with
+        | [a2 :: la2] → failwith "eucl_div_in_radix 2"
+        | [] → (r, [a / b], snd (nat_in_radix r (a mod b)))
+        end
+  | [] → (r, [], snd (nat_in_radix r 0))
+  end
+;
+(*
+eucl_div_in_radix (nat_in_radix 10 29) 3;
+eucl_div_in_radix (nat_in_radix 10 30) 3;
+*)
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
