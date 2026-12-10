@@ -92,6 +92,9 @@ value add_in_radix rla rlb =
     let r = ra in
     (r, List.rev (add_in_radix_loop r la lb))
 ;
+(* à faire, propagation de la retenue :
+add_in_radix (nat_in_radix 10 99) (nat_in_radix 10 1);
+*)
 
 value rec convol_prod la lb i acc j =
   if j > i then acc
