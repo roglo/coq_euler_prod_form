@@ -73,10 +73,10 @@ value rec convol_prod la lb i acc j =
     end
 ;
 
-value mul_in_radix r a b =
-  let la = List.rev (nat_in_radix r a) in
-  let lb = List.rev (nat_in_radix r b) in
+value mul_in_radix r la lb =
   let len = List.length la + List.length lb in
+  let la = List.rev la in
+  let lb = List.rev lb in
   let rev_lc =
     loop 0 0 where rec loop carry i =
       if i ≥ len then
@@ -89,6 +89,10 @@ value mul_in_radix r a b =
   | [0 :: l] → l
   | l → l
   end
+;
+
+value mul_rad r a b =
+  mul_in_radix r (nat_in_radix r a) (nat_in_radix r b)
 ;
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
