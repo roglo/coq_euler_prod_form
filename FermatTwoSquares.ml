@@ -104,13 +104,17 @@ value mul_in_radix la lb =
     end
 ;
 
-value ediv_in_radix la b =
-  let (ra, la) = la in
+value eucl_div_in_radix rla b =
+  let (ra, la) = rla in
   match la with
-  | [a :: la] →
-      if a < b then failwith "ediv_in_radix 1"
-      else failwith "ediv_in_radix 2"
-  | [] → (ra, [])
+  | [a :: la1] →
+      if a < b then failwith "eucl_div_in_radix 1"
+      else
+        match la1 with
+        | [a2 :: la2] → failwith "eucl_div_in_radix 2"
+        | [] → (ra, [a / b], snd (nat_in_radix ra (a mod b)))
+        end
+  | [] → (ra, [], snd (nat_in_radix ra 0))
   end
 ;
 
