@@ -104,6 +104,14 @@ value mul_in_radix la lb =
     end
 ;
 
+(*
+value ediv_in_radix la b =
+  let (ra, la) = la in
+c'est la merde, il faut savoir si b < r ou pas. Si c'est pas le cas, il
+me semble que la division est plus compliquée
+...
+*)
+
 value mul_rad r a b =
   mul_in_radix (nat_in_radix r a) (nat_in_radix r b)
 ;
