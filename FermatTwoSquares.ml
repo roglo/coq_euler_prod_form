@@ -48,125 +48,118 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
   Donc mul_add_div à revoir...
  *)
 
-value nat_in_radix r a =
-  if r < 2 then invalid_arg "nat_in_radix"
-  else
-    loop [] a where rec loop l a =
-      if a = 0 then (r, l)
-      else loop [a mod r :: l] (a / r)
-;
-
-(*
-value radix_conv r rla =
-  let (ra, la) = rla in
-  if r = ra then rla
-  else ... (to be completed)
-;
-*)
-
-value rec add_in_radix_loop r la lb =
-  match (la, lb) with
-  | ([a :: la'], [b :: lb']) →
-      let c = a + b in
-      if r ≤ c then
-        let la'' =
-          match la' with
-          | [a' :: la''] → [c / r + a' :: la'']
-          | [] → [c / r]
-          end
-        in
-        [c mod r :: add_in_radix_loop r la'' lb']
-      else [c :: add_in_radix_loop r la' lb']
-  | ([_ :: _], []) → la
-  | _ → lb
-  end
-;
-
-value add_in_radix rla rlb =
-  let (ra, la) = rla in
-  let (rb, lb) = rlb in
-  if ra <> rb then invalid_arg "add_in_radix"
-  else
-    let la = List.rev la in
-    let lb = List.rev lb in
-    let r = ra in
-    (r, List.rev (add_in_radix_loop r la lb))
-;
-(* à faire, propagation de la retenue :
-add_in_radix (nat_in_radix 10 99) (nat_in_radix 10 1);
-*)
-
-value rec convol_prod la lb i acc j =
-  if j > i then acc
-  else
-    match List.nth_opt la j with
-    | Some x →
-        match List.nth_opt lb (i - j) with
-        | Some y → convol_prod la lb i (acc + x * y) (j + 1)
-        | None → convol_prod la lb i acc (j + 1)
-        end
-    | None →
-        match List.nth_opt lb (i - j) with
-        | Some y → convol_prod la lb i acc (j + 1)
-        | None → failwith "fail"
-        end
-    end
-;
-
-value mul_in_radix la lb =
-  let (ra, la) = la in
-  let (rb, lb) = lb in
-  if ra <> rb then invalid_arg "mul_in_radix"
-  else
-    let la = List.rev la in
-    let lb = List.rev lb in
-    let r = ra in
-    let len = List.length la + List.length lb in
-    let rev_lc =
-      loop 0 0 where rec loop carry i =
-        if i ≥ len then
-          if carry = 0 then [] else [carry]
-        else
-          let acc = convol_prod la lb i carry 0 in
-          [acc mod r :: loop (acc / r) (i + 1)]
-    in
-    match List.rev rev_lc with
-    | [0 :: l] → (r, l)
-    | l → (r, l)
-    end
-;
-
-value mul_rad r a b =
-  mul_in_radix (nat_in_radix r a) (nat_in_radix r b)
-;
-
-value rec eucl_div_in_radix rla b =
-  let (r, la) = rla in
-  match la with
-  | [a :: la1] →
-      if a < b then
-        match la1 with
-        | [a2 :: la2] → eucl_div_in_radix (r, [a * r + a2 :: la2]) b
-        | [] →
-            let q = a / b in
-            let s = a mod b in
-            (r, (if q = 0 then [] else [a]), if s = 0 then [] else [s])
-        end
+module Radix =
+  struct
+    value of_nat r a =
+      if r < 2 then invalid_arg "Radix.of_nat"
       else
-        match la1 with
-        | [a2 :: la2] →
-            let (_, q, s) =
-              eucl_div_in_radix (r, [a mod b * r + a2 :: la2]) b
+        loop [] a where rec loop l a =
+          if a = 0 then (r, l)
+          else loop [a mod r :: l] (a / r)
+    ;
+    (*
+    value radix_conv r rla =
+      let (ra, la) = rla in
+      if r = ra then rla
+      else ... (to be completed)
+    ;
+    *)
+    value rec add_loop r la lb =
+      match (la, lb) with
+      | ([a :: la'], [b :: lb']) →
+          let c = a + b in
+          if r ≤ c then
+            let la'' =
+              match la' with
+              | [a' :: la''] → [c / r + a' :: la'']
+              | [] → [c / r]
+              end
             in
-            (r, [a / b :: q], s)
-        | [] → (r, [a / b], snd (nat_in_radix r (a mod b)))
+            [c mod r :: add_loop r la'' lb']
+          else [c :: add_loop r la' lb']
+      | ([_ :: _], []) → la
+      | _ → lb
+      end
+    ;
+    value add rla rlb =
+      let (ra, la) = rla in
+      let (rb, lb) = rlb in
+      if ra <> rb then invalid_arg "add_in_radix"
+      else
+        let la = List.rev la in
+        let lb = List.rev lb in
+        let r = ra in
+        (r, List.rev (add_loop r la lb))
+    ;
+    (* à faire, propagation de la retenue :
+    Radix.add (Radix.of_nat 10 99) (Radix.of_nat 10 1);
+    *)
+    value rec convol_prod la lb i acc j =
+      if j > i then acc
+      else
+        match List.nth_opt la j with
+        | Some x →
+            match List.nth_opt lb (i - j) with
+            | Some y → convol_prod la lb i (acc + x * y) (j + 1)
+            | None → convol_prod la lb i acc (j + 1)
+            end
+        | None →
+            match List.nth_opt lb (i - j) with
+            | Some y → convol_prod la lb i acc (j + 1)
+            | None → failwith "fail"
+            end
         end
-  | [] → (r, [], snd (nat_in_radix r 0))
-  end
-;
-(*
-eucl_div_in_radix (nat_in_radix 10 30) 3;
-*)
+    ;
+
+    value mul la lb =
+      let (ra, la) = la in
+      let (rb, lb) = lb in
+      if ra <> rb then invalid_arg "Radix.mul"
+      else
+        let la = List.rev la in
+        let lb = List.rev lb in
+        let r = ra in
+        let len = List.length la + List.length lb in
+        let rev_lc =
+          loop 0 0 where rec loop carry i =
+            if i ≥ len then
+              if carry = 0 then [] else [carry]
+            else
+              let acc = convol_prod la lb i carry 0 in
+              [acc mod r :: loop (acc / r) (i + 1)]
+        in
+        match List.rev rev_lc with
+        | [0 :: l] → (r, l)
+        | l → (r, l)
+        end
+    ;
+    value mul_nat r a b = mul (of_nat r a) (of_nat r b);
+    value rec eucl_div rla b =
+      let (r, la) = rla in
+      match la with
+      | [a :: la1] →
+          if a < b then
+            match la1 with
+            | [a2 :: la2] → eucl_div (r, [a * r + a2 :: la2]) b
+            | [] →
+                let q = a / b in
+                let s = a mod b in
+                (r, (if q = 0 then [] else [a]), if s = 0 then [] else [s])
+            end
+          else
+            match la1 with
+            | [a2 :: la2] →
+                let (_, q, s) = eucl_div (r, [a mod b * r + a2 :: la2]) b in
+                (r, [a / b :: q], s)
+            | [] → (r, [a / b], snd (of_nat r (a mod b)))
+            end
+      | [] → (r, [], snd (of_nat r 0))
+      end
+    ;
+    (*
+    Radix.eucl_div (Radix.of_nat 10 30) 3;
+    *)
+  end;
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
