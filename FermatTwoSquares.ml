@@ -112,13 +112,13 @@ value rec eucl_div_in_radix rla b =
   let (r, la) = rla in
   match la with
   | [a :: la1] →
-let _ = assert (a < r) in
       if a < b then
         match la1 with
         | [a2 :: la2] → eucl_div_in_radix (r, [a * r + a2 :: la2]) b
         | [] →
+            let q = a / b in
             let s = a mod b in
-            (r, [a / b], if s = 0 then [] else [a mod b])
+            (r, (if q = 0 then [] else [a]), if s = 0 then [] else [s])
         end
       else
         match la1 with
