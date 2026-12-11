@@ -63,36 +63,27 @@ module Radix =
       else ... (to be completed)
     ;
     *)
-    value rec add_loop r la lb =
+    value rec add_loop r carry la lb =
       match (la, lb) with
       | ([a :: la'], [b :: lb']) →
-          let c = a + b in
-          if r ≤ c then
-            let la'' =
-              match la' with
-              | [a' :: la''] → [c / r + a' :: la'']
-              | [] → [c / r]
-              end
-            in
-            [c mod r :: add_loop r la'' lb']
-          else [c :: add_loop r la' lb']
-      | ([_ :: _], []) → la
-      | _ → lb
+          let c = a + b + carry in
+          [c mod r :: add_loop r (c / r) la' lb']
+      | ([a :: la'], []) →
+          let c = a + carry in
+          [c mod r :: add_loop r (c / r) la' []]
+      | ([], [b :: lb']) →
+          let c = b + carry in
+          [c mod r :: add_loop r (c / r) [] lb']
+      | ([], []) →
+          if carry = 0 then [] else [carry]
       end
     ;
     value add rla rlb =
       let (ra, la) = rla in
       let (rb, lb) = rlb in
       if ra <> rb then invalid_arg "add_in_radix"
-      else
-        let la = List.rev la in
-        let lb = List.rev lb in
-        let r = ra in
-        (r, List.rev (add_loop r la lb))
+      else (ra, List.rev (add_loop ra 0 (List.rev la) (List.rev lb)))
     ;
-(* à faire, propagation de la retenue :
-   Radix.add (Radix.of_nat 10 99) (Radix.of_nat 10 1);
- *)
     value rec convol_prod la lb i acc j =
       if j > i then acc
       else
