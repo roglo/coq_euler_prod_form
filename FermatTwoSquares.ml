@@ -148,13 +148,22 @@ module BigNum =
     ;
     value \+ = add;
     value \* = mul;
-    value \mod rla b = snd (eucl_div rla b);
+    value \/ la b = fst (eucl_div la b);
+    value \mod la b = snd (eucl_div la b);
   end;
 
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
+BigNum.set_radix max_int;
+
+(* a * b mod c *)
+value nat_mul_mod a b c =
+  BigNum.(to_int (of_int a * of_int b mod c))
+;
+
+(*
 value rec nat_mul_mod_loop a b c =
   if a = 0 || b = 0 then 0
   else if a = 1 then b mod c
@@ -168,23 +177,22 @@ value nat_mul_mod a b c =
   if a < sqrt_max_int && b < sqrt_max_int then a * b mod c
   else nat_mul_mod_loop a b c
 ;
-
-(* (a * b + c) / d *)
-value mul_add_div a b c d =
-  int_of_float ((float a *. float b +. float c) /. float d +. 0.5)
-;
+*)
 
 (* a² / b *)
-(* knowing that it is called with:
-   - a < b
-   - a²+1 divisible by b *)
 value squ_div a b =
-  if a < sqrt_max_int then a * a / b
-  else failwith "squ_div_loop not yet implemented"
+  let n = BigNum.of_int a in
+  BigNum.(to_int (n * n / b))
 ;
 
-(* (a * b + c) / d *)
+(*
+(* (a ^ b mod c *)
+value rec nat_pow_mod a b c =
+  BigNum.((of_int a ** b) mod c)
+;
+*)
 
+(* a ^ b mod c *)
 value rec nat_pow_mod a b c =
   match b with
   | 0 → 1
