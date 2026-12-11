@@ -4,7 +4,6 @@
 
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
-(* to be tested: primitive_root_mod 52784375983109; *)
 (* tester ./fermat_2sq.out 943824928297829828 : ne marche pas
    alors qu'avec mon resolve_2sq de répertoire factor, ça marche
    et ça donne, même :
