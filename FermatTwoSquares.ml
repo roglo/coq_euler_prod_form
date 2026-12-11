@@ -50,40 +50,38 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
 module BigNum =
   struct
-    type t = {rad : int; num : list int};
-    value of_int r a =
-      if r < 2 then invalid_arg "BigNum.of_int: radix must ≥ 2"
-      else
-        loop [] a where rec loop l a =
-          if a = 0 then {rad = r; num = l} else loop [a mod r :: l] (a / r)
+    type t = {num : list int};
+    value radix = ref 10;
+    value set_radix r =
+      if r < 0 then invalid_arg "BigNum.set_radix: negative radix"
+      else if r < 2 then invalid_arg "BigNum.set_radix: radix < 2"
+      else radix.val := r
     ;
-    value to_int rla =
-      List.fold_left (fun acc a → acc * rla.rad + a) 0 rla.num
+    value of_int a =
+      loop [] a where rec loop l a =
+        if a = 0 then {num = l}
+        else loop [a mod radix.val :: l] (a / radix.val)
     ;
-    value rec add_loop r carry la lb =
+    value to_int la =
+      List.fold_left (fun acc a → acc * radix.val + a) 0 la.num
+    ;
+    value rec add_loop carry la lb =
       match (la, lb) with
       | ([a :: la'], [b :: lb']) →
           let c = a + b + carry in
-          [c mod r :: add_loop r (c / r) la' lb']
+          [c mod radix.val :: add_loop (c / radix.val) la' lb']
       | ([a :: la'], []) →
           let c = a + carry in
-          [c mod r :: add_loop r (c / r) la' []]
+          [c mod radix.val :: add_loop (c / radix.val) la' []]
       | ([], [b :: lb']) →
           let c = b + carry in
-          [c mod r :: add_loop r (c / r) [] lb']
+          [c mod radix.val :: add_loop (c / radix.val) [] lb']
       | ([], []) →
           if carry = 0 then [] else [carry]
       end
     ;
-    value add rla rlb =
-      let {rad = ra; num = la} = rla in
-      let {rad = rb; num = lb} = rlb in
-      if ra <> rb then
-        invalid_arg
-          (Printf.sprintf "BigNum.add: different radices %d and %d" ra rb)
-      else
-        {rad = ra;
-         num = List.rev (add_loop ra 0 (List.rev la) (List.rev lb))}
+    value add la lb =
+      {num = List.rev (add_loop 0 (List.rev la.num) (List.rev lb.num))}
     ;
     value rec convol_prod la lb i acc j =
       if j > i then acc
@@ -101,64 +99,59 @@ module BigNum =
             end
         end
     ;
-    value mul rla rlb =
-      let {rad = ra; num = la} = rla in
-      let {rad = rb; num = lb} = rlb in
-      if ra <> rb then invalid_arg "BigNum.mul"
-      else
-        let la = List.rev la in
-        let lb = List.rev lb in
-        let r = ra in
-        let len = List.length la + List.length lb in
-        let rev_lc =
-          loop 0 0 where rec loop carry i =
-            if i ≥ len then
-              if carry = 0 then [] else [carry]
-            else
-              let acc = convol_prod la lb i carry 0 in
-              [acc mod r :: loop (acc / r) (i + 1)]
-        in
-        {rad = r;
-         num =
-           match List.rev rev_lc with
-           | [0 :: l] → l
-           | l → l
-           end}
+    value mul la lb =
+      let la = List.rev la.num in
+      let lb = List.rev lb.num in
+      let len = List.length la + List.length lb in
+      let rev_lc =
+        loop 0 0 where rec loop carry i =
+          if i ≥ len then
+            if carry = 0 then [] else [carry]
+          else
+            let acc = convol_prod la lb i carry 0 in
+            [acc mod radix.val :: loop (acc / radix.val) (i + 1)]
+      in
+      {num =
+         match List.rev rev_lc with
+         | [0 :: l] → l
+         | l → l
+         end}
     ;
-    value mul_nat r a b = mul (of_int r a) (of_int r b);
-    value rec eucl_div rla b =
-      let {rad = r; num = la} = rla in
-      match la with
+    value mul_nat a b = mul (of_int a) (of_int b);
+    value rec eucl_div la b =
+      match la.num with
       | [a :: la1] →
           if a < b then
             match la1 with
-            | [a2 :: la2] → eucl_div {rad = r; num = [a * r + a2 :: la2]} b
+            | [a2 :: la2] → eucl_div {num = [a * radix.val + a2 :: la2]} b
             | [] →
                 let q = a / b in
                 let s = a mod b in
-                ({rad = r; num = if q = 0 then [] else [a]},
-                 {rad = r; num = if s = 0 then [] else [s]})
+                ({num = if q = 0 then [] else [a]},
+                 {num = if s = 0 then [] else [s]})
             end
           else
             match la1 with
             | [a2 :: la2] →
                 let (q, s) =
-                  eucl_div {rad = r; num = [a mod b * r + a2 :: la2]} b
+                  eucl_div {num = [a mod b * radix.val + a2 :: la2]} b
                 in
-                ({rad = r; num = [a / b :: q.num]},
-                 {rad = r; num = s.num})
+                ({num = [a / b :: q.num]},
+                 {num = s.num})
             | [] →
-                ({rad = r; num = [a / b]},
-                 {rad = r; num = (of_int r (a mod b)).num})
+                ({num = [a / b]},
+                 {num = (of_int (a mod b)).num})
             end
       | [] →
-          ({rad = r; num = []}, {rad = r; num = (of_int r 0).num})
+          ({num = []}, {num = (of_int 0).num})
       end
     ;
     value \+ = add;
     value \* = mul;
     value \mod rla b = snd (eucl_div rla b);
   end;
+
+(* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
