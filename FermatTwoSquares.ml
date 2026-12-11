@@ -54,8 +54,7 @@ module Radix =
       if r < 2 then invalid_arg "Radix.of_nat"
       else
         loop [] a where rec loop l a =
-          if a = 0 then (r, l)
-          else loop [a mod r :: l] (a / r)
+          if a = 0 then (r, l) else loop [a mod r :: l] (a / r)
     ;
     (*
     value radix_conv r rla =
@@ -144,7 +143,7 @@ module Radix =
             | [] →
                 let q = a / b in
                 let s = a mod b in
-                (r, (if q = 0 then [] else [a]), if s = 0 then [] else [s])
+                (r, if q = 0 then [] else [a], if s = 0 then [] else [s])
             end
           else
             match la1 with
@@ -264,9 +263,7 @@ value rec primitive_root_mod_loop it p g =
   end
 ;
 
-value primitive_root_mod p =
-  primitive_root_mod_loop p p 2
-;
+value primitive_root_mod p = primitive_root_mod_loop p p 2;
 
 value sqrt_opp_1_mod p =
   let g = primitive_root_mod p in
