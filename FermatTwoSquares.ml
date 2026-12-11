@@ -51,19 +51,15 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 module BigNum =
   struct
     type t = {rad : int; num : list int};
-    value of_nat r a =
-      if r < 2 then invalid_arg "BigNum.of_nat: radix must ≥ 2"
+    value of_int r a =
+      if r < 2 then invalid_arg "BigNum.of_int: radix must ≥ 2"
       else
         loop [] a where rec loop l a =
           if a = 0 then {rad = r; num = l} else loop [a mod r :: l] (a / r)
     ;
-    (*
-    value rad_conv r rla =
-      let (ra, la) = rla in
-      if r = ra then rla
-      else ... (to be completed)
+    value to_int rla =
+      List.fold_left (fun acc a → acc * rla.rad + a) 0 rla.num
     ;
-    *)
     value rec add_loop r carry la lb =
       match (la, lb) with
       | ([a :: la'], [b :: lb']) →
@@ -82,7 +78,9 @@ module BigNum =
     value add rla rlb =
       let {rad = ra; num = la} = rla in
       let {rad = rb; num = lb} = rlb in
-      if ra <> rb then invalid_arg "BigNum.add"
+      if ra <> rb then
+        invalid_arg
+          (Printf.sprintf "BigNum.add: different radices %d and %d" ra rb)
       else
         {rad = ra;
          num = List.rev (add_loop ra 0 (List.rev la) (List.rev lb))}
@@ -127,7 +125,7 @@ module BigNum =
            | l → l
            end}
     ;
-    value mul_nat r a b = mul (of_nat r a) (of_nat r b);
+    value mul_nat r a b = mul (of_int r a) (of_int r b);
     value rec eucl_div rla b =
       let {rad = r; num = la} = rla in
       match la with
@@ -151,15 +149,15 @@ module BigNum =
                  {rad = r; num = s.num})
             | [] →
                 ({rad = r; num = [a / b]},
-                 {rad = r; num = (of_nat r (a mod b)).num})
+                 {rad = r; num = (of_int r (a mod b)).num})
             end
       | [] →
-          ({rad = r; num = []}, {rad = r; num = (of_nat r 0).num})
+          ({rad = r; num = []}, {rad = r; num = (of_int r 0).num})
       end
     ;
-    (*
-    BigNum.eucl_div (BigNum.of_nat 10 30) 3;
-    *)
+    value \+ = add;
+    value \* = mul;
+    value \mod rla b = snd (eucl_div rla b);
   end;
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
