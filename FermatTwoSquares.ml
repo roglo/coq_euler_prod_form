@@ -53,8 +53,8 @@ module BigNum =
     type t = {num : list int};
     value radix = ref 10;
     value set_radix r =
-      if r < 0 then invalid_arg "BigNum.set_radix: negative radix"
-      else if r < 2 then invalid_arg "BigNum.set_radix: radix < 2"
+      if r < 0 then invalid_arg "BigNum.set_radix: radix must be positive"
+      else if r < 2 then invalid_arg "BigNum.set_radix: radix must be >= 2"
       else radix.val := r
     ;
     value of_int a =
@@ -380,6 +380,7 @@ value from = ref False;
 value speclist =
   Arg.align
     [("-f", Arg.Set from, " List all numbers from that number on");
+     ("-r", Arg.Int BigNum.set_radix, " Set radix");
      ("-", Arg.String set_arg_number, "")]
 ;
 value usage =
