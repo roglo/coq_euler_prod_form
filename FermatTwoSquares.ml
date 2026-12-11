@@ -127,6 +127,7 @@ module BigNum =
             | [] →
                 let q = a / b in
                 let s = a mod b in
+let _ = Printf.eprintf "q %d s %d radix %d\n%!" q s radix.val in
                 ({num = if q = 0 then [] else [a]},
                  {num = if s = 0 then [] else [s]})
             end
@@ -156,7 +157,8 @@ module BigNum =
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
-BigNum.set_radix max_int;
+BigNum.set_radix 4;
+(* ./fermat_2sq.out 13 ne marche pas pour 2 et 4 *)
 
 (* a * b mod c *)
 value nat_mul_mod a b c =
@@ -360,6 +362,7 @@ and resolve_2sq_loop_for_prime it p =
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
         let m = squ_div i p + 1 in
+let _ = Printf.eprintf "i=%d i²/%d+1=%d\n%!" i p m in
         if m = 1 then Some (i, 1)
         else
           let xyl = resolve_2sq_loop it' m in
