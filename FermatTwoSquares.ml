@@ -163,22 +163,6 @@ value nat_mul_mod a b c =
   BigNum.(to_int (of_int a * of_int b mod c))
 ;
 
-(*
-value rec nat_mul_mod_loop a b c =
-  if a = 0 || b = 0 then 0
-  else if a = 1 then b mod c
-  else if b = 1 then a mod c
-  else if b mod 2 = 0 then nat_mul_mod_loop (a * 2 mod c) (b / 2) c
-  else (nat_mul_mod_loop (a * 2 mod c) (b / 2) c + a) mod c
-;
-
-(* a * b mod c *)
-value nat_mul_mod a b c =
-  if a < sqrt_max_int && b < sqrt_max_int then a * b mod c
-  else nat_mul_mod_loop a b c
-;
-*)
-
 (* a² / b *)
 value squ_div a b =
   let n = BigNum.of_int a in
