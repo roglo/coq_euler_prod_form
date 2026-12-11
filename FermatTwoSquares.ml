@@ -90,9 +90,9 @@ module Radix =
         let r = ra in
         (r, List.rev (add_loop r la lb))
     ;
-    (* à faire, propagation de la retenue :
-    Radix.add (Radix.of_nat 10 99) (Radix.of_nat 10 1);
-    *)
+(* à faire, propagation de la retenue :
+   Radix.add (Radix.of_nat 10 99) (Radix.of_nat 10 1);
+ *)
     value rec convol_prod la lb i acc j =
       if j > i then acc
       else
