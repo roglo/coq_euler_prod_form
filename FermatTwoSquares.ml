@@ -36,6 +36,9 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
   # mul_add_div i i 1 p;
   - : int = 204491679199478272
 
+nat_mul_mod 65536 65536 235956232074457457;
+BigNum.(of_int 4294967296 * of_int 4294967296);
+
   Ça devrait être 5x17x2405784461170333. Mais celui-ci vaut :
   $ ./factor '5*17*2405784461170333'
   204491679199478305: 5 17 2405784461170333*
@@ -88,7 +91,9 @@ module BigNum =
         match List.nth_opt la j with
         | Some x →
             match List.nth_opt lb (i - j) with
-            | Some y → convol_prod la lb i (acc + x * y) (j + 1)
+            | Some y →
+(* ah bin non, x * y peut déborder ! *)
+                convol_prod la lb i (acc + x * y) (j + 1)
             | None → convol_prod la lb i acc (j + 1)
             end
         | None →
@@ -127,13 +132,20 @@ module BigNum =
             end
           else
             match la1 with
-            | [a2 :: la2] → eucl_div {num = [a * radix.val + a2 :: la2]} b
-            | [] →
-                ({num = [a / b]},
-                 {num = (of_int (a mod b)).num})
+            | [a2 :: la2] →
+let _ = Printf.eprintf " on a %d*%d+%d=%d\n%!" a radix.val b (a * radix.val + a2) in
+(*
+Faire :
+#use "FermatTwoSquares.ml";
+BigNum.set_radix 10;
+value x = BigNum.((of_int 4294967296 * of_int 4294967296));
+BigNum.(x mod 235956232074457457);
+et on tombe sur une multiplication + addition qui donne 0 !
+*)
+                eucl_div {num = [a * radix.val + a2 :: la2]} b
+            | [] → (of_int (a / b), of_int (a mod b))
             end
-      | [] →
-          ({num = []}, {num = (of_int 0).num})
+      | [] → (of_int 0, of_int 0)
       end
     ;
     value \+ = add;
@@ -150,7 +162,7 @@ BigNum.set_radix max_int;
 
 (* a * b mod c *)
 value nat_mul_mod a b c =
-  BigNum.(to_int (of_int a * of_int b mod c))
+  BigNum.(to_int ((of_int a * of_int b) mod c))
 ;
 
 (* a² / b *)
