@@ -133,7 +133,8 @@ module BigNum =
           else
             match la1 with
             | [a2 :: la2] →
-let _ = Printf.eprintf " on a %d*%d+%d=%d\n%!" a radix.val b (a * radix.val + a2) in
+                if (max_int - a) / radix.val < a then failwith "merdalor" else
+let _ = Printf.eprintf " on a %d*%d+%d=%d\n%!" a radix.val a2 (a * radix.val + a2) in
 (*
 Faire :
 #use "FermatTwoSquares.ml";
@@ -176,6 +177,13 @@ value squ_div a b =
 value rec nat_pow_mod a b c =
   BigNum.((of_int a ** b) mod c)
 ;
+*)
+
+(* problem:
+# nat_pow_mod 4294967296 3686816126163397 235956232074457457;
+- : int = 0
+# nat_mul_mod 4294967296 4294967296 235956232074457457;
+- : int = 0
 *)
 
 (* a ^ b mod c *)
