@@ -133,7 +133,7 @@ module BigNum =
           else
             match la1 with
             | [a2 :: la2] →
-                if (max_int - a) / radix.val < a then failwith "merdalor" else
+                if (max_int - a2) / radix.val < a then failwith "merdalor" else
 let _ = Printf.eprintf " on a %d*%d+%d=%d\n%!" a radix.val a2 (a * radix.val + a2) in
 (*
 Faire :
