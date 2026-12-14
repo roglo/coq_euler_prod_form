@@ -127,32 +127,24 @@ module BigNum =
     ;
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
-    value rec eucl_div' la b =
+    value rec eucl_div_int' la b =
       match la.num with
       | [a :: la1] →
-          if a < b then
-            match la1 with
-            | [a2 :: la2] → eucl_div' {num = [a * radix.val + a2 :: la2]} b
-            | [] → (of_int (a / b), of_int (a mod b))
-            end
-          else
-            match la1 with
-            | [a2 :: la2] →
-                if (max_int - a2) / radix.val < a then failwith "merdalor" else
-                eucl_div' {num = [a * radix.val + a2 :: la2]} b
-            | [] → (of_int (a / b), of_int (a mod b))
-            end
+          match la1 with
+          | [a2 :: la2] → eucl_div_int' {num = [a * radix.val + a2 :: la2]} b
+          | [] → (of_int (a / b), of_int (a mod b))
+          end
       | [] → (of_int 0, of_int 0)
       end
     ;
-    value rec eucl_div la b =
-      if max_eucl_div_divisor () < b then invalid_arg "BigNum.eucl_div"
-      else eucl_div' la b
+    value rec eucl_div_int la b =
+      if max_eucl_div_divisor () < b then invalid_arg "BigNum.eucl_div_inv"
+      else eucl_div_int' la b
     ;
     value \+ = add;
     value \* = mul;
-    value \/ la b = fst (eucl_div la b);
-    value \mod la b = snd (eucl_div la b);
+    value \/ la b = fst (eucl_div_int la b);
+    value \mod la b = snd (eucl_div_int la b);
   end;
 
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
