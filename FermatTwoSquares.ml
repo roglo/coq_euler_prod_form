@@ -6,8 +6,9 @@ value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
 value rec string_of_list_sep_semi soe s =
   fun
+  | [] → s
+  | [a] → s ^ soe a
   | [a :: l] → s ^ soe a ^ string_of_list_sep_semi soe "; " l
-  | [] → ""
   end
 ;
 value string_of_list string_of_elem l =
@@ -145,20 +146,26 @@ let _ = Printf.eprintf "eucl_div %s %d\n%!" (string_of_list string_of_int la.num
             match la1 with
             | [a2 :: la2] →
                 let a' = a * radix.val + a2 in
-                eucl_div_int' {num = [a' :: la2]} b
+let _ = Printf.eprintf "1/ a' = %d\n%!" a' in
+                let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
+                let q = if q.num = [] then {num = [0]} else q in
+                (q, r)
             | [] →
-                (of_int 0, of_int a)
+                ({num = [0]}, {num = [a]})
             end
           else
             match la1 with
             | [a2 :: la2] →
                 let a' = (a mod b) * radix.val + a2 in
+let _ = Printf.eprintf "2/ a' = %d\n%!" a' in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
+let _ = Printf.eprintf "2/ q=%s r=%s\n%!" (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
+                let q = if q.num = [] then {num = [0]} else q in
                 ({num = [a / b :: q.num]}, r)
             | [] →
                 (of_int (a / b), of_int (a mod b))
             end
-        | [] → (of_int 0, of_int 0)
+        | [] → ({num = [0]}, {num = [0]})
       end
     ;
     value rec eucl_div_int la b =
