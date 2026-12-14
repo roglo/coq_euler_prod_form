@@ -4,6 +4,13 @@
 
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
+value rec string_of_list str s =
+  fun
+  | [a :: l] → s ^ str a ^ string_of_list str "; " l
+  | [] → "]"
+  end
+;
+
 (* tester ./fermat_2sq.out 943824928297829828 : ne marche pas
    alors qu'avec mon resolve_2sq de répertoire factor, ça marche
    et ça donne, même :
@@ -128,6 +135,7 @@ module BigNum =
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
+let _ = Printf.eprintf "eucl_div %s %d\n%!" (string_of_list string_of_int "[" la.num) b in
       match la.num with
       | [a :: la1] →
           if a < b then
@@ -141,7 +149,7 @@ module BigNum =
           else
             match la1 with
             | [a2 :: la2] →
-                let a' = a mod b * radix.val + a2 in
+                let a' = (a mod b) * radix.val + a2 in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
                 ({num = [a / b :: q.num]}, r)
             | [] →
