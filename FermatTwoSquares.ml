@@ -4,11 +4,14 @@
 
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
-value rec string_of_list str s =
+value rec string_of_list_sep_semi soe s =
   fun
-  | [a :: l] → s ^ str a ^ string_of_list str "; " l
-  | [] → "]"
+  | [a :: l] → s ^ soe a ^ string_of_list_sep_semi soe "; " l
+  | [] → ""
   end
+;
+value string_of_list string_of_elem l =
+  string_of_list_sep_semi string_of_elem "[" l ^ "]"
 ;
 
 (* tester ./fermat_2sq.out 943824928297829828 : ne marche pas
@@ -135,7 +138,7 @@ module BigNum =
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
-let _ = Printf.eprintf "eucl_div %s %d\n%!" (string_of_list string_of_int "[" la.num) b in
+let _ = Printf.eprintf "eucl_div %s %d\n%!" (string_of_list string_of_int la.num) b in
       match la.num with
       | [a :: la1] →
           if a < b then
