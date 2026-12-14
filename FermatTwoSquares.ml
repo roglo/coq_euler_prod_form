@@ -126,33 +126,28 @@ module BigNum =
          end}
     ;
     value mul_nat a b = mul (of_int a) (of_int b);
-    value rec eucl_div la b =
+    value max_eucl_div_divisor () = radix.val * radix.val - 1;
+    value rec eucl_div' la b =
       match la.num with
       | [a :: la1] →
           if a < b then
             match la1 with
-            | [a2 :: la2] → eucl_div {num = [a * radix.val + a2 :: la2]} b
+            | [a2 :: la2] → eucl_div' {num = [a * radix.val + a2 :: la2]} b
             | [] → (of_int (a / b), of_int (a mod b))
             end
           else
             match la1 with
             | [a2 :: la2] →
                 if (max_int - a2) / radix.val < a then failwith "merdalor" else
-let _ = Printf.eprintf " on a %d*%d+%d=%d\n%!" a radix.val a2 (a * radix.val + a2) in
-(*
-Faire :
-#use "FermatTwoSquares.ml";
-BigNum.set_radix 10;
-value x = BigNum.((of_int 4294967296 * of_int 4294967296));
-BigNum.(x mod 235956232074457457);
-et on tombe sur une multiplication + addition qui donne 0 !
-mais peut-être faut-il interdire de diviser par > radix
-*)
-                eucl_div {num = [a * radix.val + a2 :: la2]} b
+                eucl_div' {num = [a * radix.val + a2 :: la2]} b
             | [] → (of_int (a / b), of_int (a mod b))
             end
       | [] → (of_int 0, of_int 0)
       end
+    ;
+    value rec eucl_div la b =
+      if max_eucl_div_divisor () < b then invalid_arg "BigNum.eucl_div"
+      else eucl_div' la b
     ;
     value \+ = add;
     value \* = mul;
