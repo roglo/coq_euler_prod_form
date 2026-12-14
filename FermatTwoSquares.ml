@@ -146,6 +146,7 @@ BigNum.set_radix 10;
 value x = BigNum.((of_int 4294967296 * of_int 4294967296));
 BigNum.(x mod 235956232074457457);
 et on tombe sur une multiplication + addition qui donne 0 !
+mais peut-être faut-il interdire de diviser par > radix
 *)
                 eucl_div {num = [a * radix.val + a2 :: la2]} b
             | [] → (of_int (a / b), of_int (a mod b))
