@@ -130,11 +130,24 @@ module BigNum =
     value rec eucl_div_int' la b =
       match la.num with
       | [a :: la1] →
-          match la1 with
-          | [a2 :: la2] → eucl_div_int' {num = [a * radix.val + a2 :: la2]} b
-          | [] → (of_int (a / b), of_int (a mod b))
-          end
-      | [] → (of_int 0, of_int 0)
+          if a < b then
+            match la1 with
+            | [a2 :: la2] →
+                let a' = a * radix.val + a2 in
+                eucl_div_int' {num = [a' :: la2]} b
+            | [] →
+                (of_int 0, of_int a)
+            end
+          else
+            match la1 with
+            | [a2 :: la2] →
+                let a' = a mod b * radix.val + a2 in
+                let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
+                ({num = [a / b :: q.num]}, r)
+            | [] →
+                (of_int (a / b), of_int (a mod b))
+            end
+        | [] → (of_int 0, of_int 0)
       end
     ;
     value rec eucl_div_int la b =
