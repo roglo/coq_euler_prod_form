@@ -151,7 +151,7 @@ let _ = Printf.eprintf "1/ a' = %d\n%!" a' in
 let _ = Printf.eprintf "1/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
                 (q, r)
             | [] →
-                ({num = []}, of_int a)
+                ({num = [0]}, of_int a)
             end
           else
             match la1 with
@@ -185,8 +185,8 @@ let _ = Printf.eprintf "*** eucl_div %s %d = (%s, %s)\n%!" (string_of_list strin
 
 # #use "FermatTwoSquares.ml";            
 # BigNum.set_radix 2;                    
-# BigNum.(eucl_div_int {num = [2; 0]} 2);
-- : (BigNum.t * BigNum.t) = ({BigNum.num=[1]}, {BigNum.num=[]})
+# BigNum.(eucl_div_int {num = [2; 0; 0]} 2);
+- : (BigNum.t * BigNum.t) = ({BigNum.num=[1; 0]}, {BigNum.num=[]})
 
 → non
 
