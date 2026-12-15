@@ -147,7 +147,14 @@ let r =
           if a < b then
             match la1 with
             | [a2 :: la2] →
+if a >= max_int / radix.val then failwith "too big mul" else
                 let a' = a * radix.val + a2 in
+(*
+let _ = Printf.eprintf "%d*%d+%d=%d\n%!" a radix.val a2 a' in
+*)
+(*
+8589934592*2147483648;
+*)
                 eucl_div_int' {num = [a' :: la2]} b
             | [] →
                 ({num = []}, of_int a)
@@ -226,11 +233,17 @@ value rec nat_pow_mod a b c =
 
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
+(*
+let _ = Printf.eprintf "compute nat_pow_mod %d %d %d\n%!" a b c in
+*)
 let r =
   match b with
   | 0 → 1
   | _ →
       let aac = nat_mul_mod a a c in
+(*
+let _ = Printf.eprintf "aac = nat_mul_mod %d %d %d = %d\n%!" a a c aac in
+*)
       if b mod 2 = 0 then
         nat_pow_mod aac (b / 2) c
       else
@@ -238,7 +251,9 @@ let r =
         nat_mul_mod a aac2 c
   end
 in
+(*
 let _ = Printf.eprintf "nat_pow_mod %d %d %d = %d\n%!" a b c r in
+*)
 r
 ;
 
@@ -305,17 +320,29 @@ value primitive_root_mod p = primitive_root_mod_loop p p 2;
 value sqrt_opp_1_mod p =
 let r =
   let g = primitive_root_mod p in
+(*
 let _ = Printf.eprintf "primitive_root_mod %d = %d\n%!" p g in
+*)
   nat_pow_mod g ((p - 1) / 4) p
 in
+(*
 let _ = Printf.eprintf "sqrt_opp_1_mod %d = %d\n%!" p r in
+*)
 r
 ;
 (*
-sqrt_opp_1_mod 235956232074457457 = 0
+sqrt_opp_1_mod 235956232074457457 = 0;
 value p = 235956232074457457;
 value g = 2;
 nat_pow_mod g ((p - 1) / 4) p;
+nat_pow_mod 2 58989058018614364 235956232074457457;
+nat_mul_mod 4294967296 4294967296 235956232074457457;
+BigNum.({num=[4; 0; 0]} mod 235956232074457457);
+BigNum.(eucl_div_int {num = [4; 0; 0]} 235956232074457457);
+BigNum.(eucl_div_int {num = [8589934592; 0]} 235956232074457457);
+
+D'après le répertoire factor, on a :
+p=235956232074457457 i=16294933447485829
 *)
 
 value nat_diff a b = if a < b then b - a else a - b;
