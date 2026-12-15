@@ -151,7 +151,7 @@ let _ = Printf.eprintf "1/ a' = %d\n%!" a' in
 let _ = Printf.eprintf "1/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
                 (q, r)
             | [] →
-                ({num = [0]}, of_int a)
+                ({num = []}, of_int a)
             end
           else
             match la1 with
@@ -159,6 +159,7 @@ let _ = Printf.eprintf "1/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string
                 let a' = (a mod b) * radix.val + a2 in
 let _ = Printf.eprintf "2/ a' = %d\n%!" a' in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
+let q = {num = List.init (1 + List.length la2 - List.length q.num) (fun _ → 0) @ q.num} in
 let _ = Printf.eprintf "2/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
                 ({num = [a / b :: q.num]}, r)
             | [] →
