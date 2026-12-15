@@ -139,17 +139,13 @@ module BigNum =
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
-let _ = Printf.eprintf "eucl_div %s %d\n%!" (string_of_list string_of_int la.num) b in
       match la.num with
       | [a :: la1] →
           if a < b then
             match la1 with
             | [a2 :: la2] →
                 let a' = a * radix.val + a2 in
-let _ = Printf.eprintf "1/ a' = %d\n%!" a' in
-                let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
-let _ = Printf.eprintf "1/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
-                (q, r)
+                eucl_div_int' {num = [a' :: la2]} b
             | [] →
                 ({num = []}, of_int a)
             end
@@ -157,10 +153,12 @@ let _ = Printf.eprintf "1/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string
             match la1 with
             | [a2 :: la2] →
                 let a' = (a mod b) * radix.val + a2 in
-let _ = Printf.eprintf "2/ a' = %d\n%!" a' in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
-let q = {num = List.init (1 + List.length la2 - List.length q.num) (fun _ → 0) @ q.num} in
-let _ = Printf.eprintf "2/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
+                let q =
+                  {num =
+                     List.init (1 + List.length la2 - List.length q.num)
+                       (fun _ → 0) @ q.num}
+                in
                 ({num = [a / b :: q.num]}, r)
             | [] →
                 (of_int (a / b), of_int (a mod b))
@@ -169,12 +167,8 @@ let _ = Printf.eprintf "2/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string
       end
     ;
     value rec eucl_div_int la b =
-let (q, r) =
       if max_eucl_div_divisor () < b then invalid_arg "BigNum.eucl_div_inv"
       else eucl_div_int' la b
-in
-let _ = Printf.eprintf "*** eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int la.num) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
-(q, r)
     ;
     value \+ = add;
     value \* = mul;
