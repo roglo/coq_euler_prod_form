@@ -152,7 +152,7 @@ module BigNum =
           else
             match la1 with
             | [a2 :: la2] →
-                let a' = (a mod b) * radix.val + a2 in
+                let a' = a mod b * radix.val + a2 in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
                 let q =
                   {num =
