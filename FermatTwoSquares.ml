@@ -182,6 +182,7 @@ module BigNum =
 (*
 /fermat_2sq.out -r 1000000000 235956232074457457
 /fermat_2sq.out 235956232074457457
+235956232074457457=1²+0²
 *)
 
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
