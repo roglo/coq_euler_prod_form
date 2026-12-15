@@ -148,6 +148,7 @@ let _ = Printf.eprintf "eucl_div %s %d\n%!" (string_of_list string_of_int la.num
                 let a' = a * radix.val + a2 in
 let _ = Printf.eprintf "1/ a' = %d\n%!" a' in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
+let _ = Printf.eprintf "1/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
                 (q, r)
             | [] →
                 ({num = []}, of_int a)
@@ -158,7 +159,7 @@ let _ = Printf.eprintf "1/ a' = %d\n%!" a' in
                 let a' = (a mod b) * radix.val + a2 in
 let _ = Printf.eprintf "2/ a' = %d\n%!" a' in
                 let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
-let _ = Printf.eprintf "2/ q=%s r=%s\n%!" (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
+let _ = Printf.eprintf "2/ eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int [a' :: la2]) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
                 ({num = [a / b :: q.num]}, r)
             | [] →
                 (of_int (a / b), of_int (a mod b))
@@ -167,8 +168,12 @@ let _ = Printf.eprintf "2/ q=%s r=%s\n%!" (string_of_list string_of_int q.num) (
       end
     ;
     value rec eucl_div_int la b =
+let (q, r) =
       if max_eucl_div_divisor () < b then invalid_arg "BigNum.eucl_div_inv"
       else eucl_div_int' la b
+in
+let _ = Printf.eprintf "*** eucl_div %s %d = (%s, %s)\n%!" (string_of_list string_of_int la.num) b (string_of_list string_of_int q.num) (string_of_list string_of_int r.num) in
+(q, r)
     ;
     value \+ = add;
     value \* = mul;
