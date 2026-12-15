@@ -179,16 +179,9 @@ module BigNum =
     value \/ la b = fst (eucl_div_int la b);
     value \mod la b = snd (eucl_div_int la b);
   end;
-
 (*
-
-# #use "FermatTwoSquares.ml";            
-# BigNum.set_radix 2;                    
-# BigNum.(eucl_div_int {num = [2; 0; 0]} 2);
-- : (BigNum.t * BigNum.t) = ({BigNum.num=[1; 0]}, {BigNum.num=[]})
-
-→ non
-
+/fermat_2sq.out -r 1000000000 235956232074457457
+/fermat_2sq.out 235956232074457457
 *)
 
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
