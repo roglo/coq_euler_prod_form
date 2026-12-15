@@ -167,7 +167,11 @@ module BigNum =
       end
     ;
     value rec eucl_div_int la b =
-      if max_eucl_div_divisor () < b then invalid_arg "BigNum.eucl_div_inv"
+      if max_eucl_div_divisor () < b then
+        invalid_arg
+          (Printf.sprintf
+             "BigNum.eucl_div_inv: divisor (%d) must be less or equal to %d"
+             b (max_eucl_div_divisor ()))
       else eucl_div_int' la b
     ;
     value \+ = add;
