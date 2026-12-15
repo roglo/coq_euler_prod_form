@@ -15,6 +15,8 @@ value string_of_list string_of_elem l =
   string_of_list_sep_semi string_of_elem "[" l ^ "]"
 ;
 
+value string_of_list_int = string_of_list string_of_int;
+
 (* tester ./fermat_2sq.out 943824928297829828 : ne marche pas
    alors qu'avec mon resolve_2sq de répertoire factor, ça marche
    et ça donne, même :
@@ -139,6 +141,7 @@ module BigNum =
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
+let r =
       match la.num with
       | [a :: la1] →
           if a < b then
@@ -165,6 +168,11 @@ module BigNum =
             end
         | [] → ({num = []}, {num = []})
       end
+in
+(*
+let _ = Printf.eprintf "eucl_div %s %d = (%s, %s)\n%!" (string_of_list_int la.num) b (string_of_list_int (fst r).num) (string_of_list_int (snd r).num) in
+*)
+r
     ;
     value rec eucl_div_int la b =
       if max_eucl_div_divisor () < b then
@@ -218,6 +226,7 @@ value rec nat_pow_mod a b c =
 
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
+let r =
   match b with
   | 0 → 1
   | _ →
@@ -228,6 +237,9 @@ value rec nat_pow_mod a b c =
         let aac2 = nat_pow_mod aac (b / 2) c in
         nat_mul_mod a aac2 c
   end
+in
+let _ = Printf.eprintf "nat_pow_mod %d %d %d = %d\n%!" a b c r in
+r
 ;
 
 value rec prime_decomp_aux cnt n d =
@@ -291,9 +303,20 @@ value rec primitive_root_mod_loop it p g =
 value primitive_root_mod p = primitive_root_mod_loop p p 2;
 
 value sqrt_opp_1_mod p =
+let r =
   let g = primitive_root_mod p in
+let _ = Printf.eprintf "primitive_root_mod %d = %d\n%!" p g in
   nat_pow_mod g ((p - 1) / 4) p
+in
+let _ = Printf.eprintf "sqrt_opp_1_mod %d = %d\n%!" p r in
+r
 ;
+(*
+sqrt_opp_1_mod 235956232074457457 = 0
+value p = 235956232074457457;
+value g = 2;
+nat_pow_mod g ((p - 1) / 4) p;
+*)
 
 value nat_diff a b = if a < b then b - a else a - b;
 
