@@ -141,13 +141,14 @@ module BigNum =
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
+let _ = Printf.eprintf "eucl_div_int %s %d\n%!" (string_of_list_int la.num) b in
 let r =
       match la.num with
       | [a :: la1] →
           if a < b then
             match la1 with
             | [a2 :: la2] →
-if a >= max_int / radix.val then failwith "too big mul" else
+if a >= max_int / radix.val then failwith (Printf.sprintf "too big mul: %d * %d" a radix.val) else
                 let a' = a * radix.val + a2 in
 (*
 let _ = Printf.eprintf "%d*%d+%d=%d\n%!" a radix.val a2 a' in
