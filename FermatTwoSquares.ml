@@ -181,6 +181,17 @@ let _ = Printf.eprintf "*** eucl_div %s %d = (%s, %s)\n%!" (string_of_list strin
     value \mod la b = snd (eucl_div_int la b);
   end;
 
+(*
+
+# #use "FermatTwoSquares.ml";            
+# BigNum.set_radix 2;                    
+# BigNum.(eucl_div_int {num = [2; 0]} 2);
+- : (BigNum.t * BigNum.t) = ({BigNum.num=[1]}, {BigNum.num=[]})
+
+→ non
+
+*)
+
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
