@@ -76,11 +76,12 @@ module BigNum =
           (Printf.sprintf "BigNum.set_radix: radix must be ≤ %d" max_radix)
       else radix.val := r
     ;
-    value of_int a =
+    value of_int' a =
       loop [] a where rec loop l a =
-        if a = 0 then {num = l}
+        if a = 0 then l
         else loop [a mod radix.val :: l] (a / radix.val)
     ;
+    value of_int a = {num = of_int' a};
     value to_int la =
       List.fold_left (fun acc a → acc * radix.val + a) 0 la.num
     ;
@@ -141,9 +142,11 @@ module BigNum =
     value mul_nat a b = mul (of_int a) (of_int b);
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
-let _ = Printf.eprintf "eucl_div_int %s %d\n%!" (string_of_list_int la.num) b in
+(*
+let _ = Printf.eprintf "eucl_div_int %s %d\n%!" (string_of_list_int la) b in
+*)
 let r =
-      match la.num with
+      match la with
       | [a :: la1] →
           if a < b then
             match la1 with
@@ -156,25 +159,24 @@ let _ = Printf.eprintf "%d*%d+%d=%d\n%!" a radix.val a2 a' in
 (*
 8589934592*2147483648;
 *)
-                eucl_div_int' {num = [a' :: la2]} b
+                eucl_div_int' [a' :: la2] b
             | [] →
-                ({num = []}, of_int a)
+                ([], of_int' a)
             end
           else
             match la1 with
             | [a2 :: la2] →
                 let a' = a mod b * radix.val + a2 in
-                let (q, r) = eucl_div_int' {num = [a' :: la2]} b in
+                let (q, r) = eucl_div_int' [a' :: la2] b in
                 let q =
-                  {num =
-                     List.init (1 + List.length la2 - List.length q.num)
-                       (fun _ → 0) @ q.num}
+                  List.init (1 + List.length la2 - List.length q)
+                    (fun _ → 0) @ q
                 in
-                ({num = [a / b :: q.num]}, r)
+                ([a / b :: q], r)
             | [] →
-                (of_int (a / b), of_int (a mod b))
+                (of_int' (a / b), of_int' (a mod b))
             end
-        | [] → ({num = []}, {num = []})
+        | [] → ([], [])
       end
 in
 (*
@@ -188,7 +190,9 @@ r
           (Printf.sprintf
              "BigNum.eucl_div_inv: divisor (%d) must be less or equal to %d"
              b (max_eucl_div_divisor ()))
-      else eucl_div_int' la b
+      else
+        let (q, r) = eucl_div_int' la.num b in
+        ({num = q}, {num = r})
     ;
     value \+ = add;
     value \* = mul;
