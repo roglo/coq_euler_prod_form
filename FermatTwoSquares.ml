@@ -143,31 +143,19 @@ module BigNum =
     value rec modulo' la b =
       match la with
       | [a :: la1] →
-          if a < b then
-            match la1 with
-            | [a2 :: la2] →
-                if a >= max_int / radix.val then
-                  failwith
-                    (Printf.sprintf
-                       "BigNum.modulo, too big mul: %d * %d" a radix.val)
-                else
-                  let a' = a * radix.val + a2 in
-                  modulo' [a' :: la2] b
-            | [] →
-                of_int' a
-            end
-          else
-            match la1 with
-            | [a2 :: la2] →
-                let a' = a mod b * radix.val + a2 in
-                modulo' [a' :: la2] b
-            | [] →
-                of_int' (a mod b)
-            end
+          match la1 with
+          | [a2 :: la2] →
+              let a' = ((a * (radix.val mod b)) mod b + a2) mod b in
+              modulo' [a' :: la2] b
+          | [] →
+              of_int' a
+          end
         | [] → []
       end
     ;
-    value modulo la b = {num = modulo' la.num b};
+    value modulo la b =
+      {num = modulo' (List.map (fun a → a mod b) la.num) b}
+    ;
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
       match la with
