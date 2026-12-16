@@ -140,13 +140,13 @@ module BigNum =
          end}
     ;
     value mul_nat a b = mul (of_int a) (of_int b);
-    value rec modulo' la b =
+    value rec modulo' r la b =
       match la with
       | [a :: la1] →
           match la1 with
           | [a2 :: la2] →
-              let a' = ((a * (radix.val mod b)) mod b + a2) mod b in
-              modulo' [a' :: la2] b
+              let a' = ((a * r) mod b + a2) mod b in
+              modulo' r [a' :: la2] b
           | [] →
               of_int' a
           end
@@ -154,7 +154,10 @@ module BigNum =
       end
     ;
     value modulo la b =
-      {num = modulo' (List.map (fun a → a mod b) la.num) b}
+      let r = min b radix.val in
+      {num =
+         modulo' (radix.val mod b)
+           (List.map (fun a → a mod r) la.num) b}
     ;
     value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec eucl_div_int' la b =
