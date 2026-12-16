@@ -140,26 +140,48 @@ module BigNum =
          end}
     ;
     value mul_nat a b = mul (of_int a) (of_int b);
-    value max_eucl_div_divisor () = radix.val * radix.val - 1;
-    value rec eucl_div_int' la b =
-(*
-let _ = Printf.eprintf "eucl_div_int %s %d\n%!" (string_of_list_int la) b in
-*)
-let r =
+    value rec modulo' la b =
       match la with
       | [a :: la1] →
           if a < b then
             match la1 with
             | [a2 :: la2] →
-if a >= max_int / radix.val then failwith (Printf.sprintf "too big mul: %d * %d" a radix.val) else
-                let a' = a * radix.val + a2 in
-(*
-let _ = Printf.eprintf "%d*%d+%d=%d\n%!" a radix.val a2 a' in
-*)
-(*
-8589934592*2147483648;
-*)
-                eucl_div_int' [a' :: la2] b
+                if a >= max_int / radix.val then
+                  failwith
+                    (Printf.sprintf
+                       "BigNum.modulo, too big mul: %d * %d" a radix.val)
+                else
+                  let a' = a * radix.val + a2 in
+                  modulo' [a' :: la2] b
+            | [] →
+                of_int' a
+            end
+          else
+            match la1 with
+            | [a2 :: la2] →
+                let a' = a mod b * radix.val + a2 in
+                modulo' [a' :: la2] b
+            | [] →
+                of_int' (a mod b)
+            end
+        | [] → []
+      end
+    ;
+    value modulo la b = {num = modulo' la.num b};
+    value max_eucl_div_divisor () = radix.val * radix.val - 1;
+    value rec eucl_div_int' la b =
+      match la with
+      | [a :: la1] →
+          if a < b then
+            match la1 with
+            | [a2 :: la2] →
+                if a >= max_int / radix.val then
+                  failwith
+                    (Printf.sprintf
+                       "BigNum.eucl_div, too big mul: %d * %d" a radix.val)
+                else
+                  let a' = a * radix.val + a2 in
+                  eucl_div_int' [a' :: la2] b
             | [] →
                 ([], of_int' a)
             end
@@ -178,11 +200,6 @@ let _ = Printf.eprintf "%d*%d+%d=%d\n%!" a radix.val a2 a' in
             end
         | [] → ([], [])
       end
-in
-(*
-let _ = Printf.eprintf "eucl_div %s %d = (%s, %s)\n%!" (string_of_list_int la.num) b (string_of_list_int (fst r).num) (string_of_list_int (snd r).num) in
-*)
-r
     ;
     value rec eucl_div_int la b =
       if max_eucl_div_divisor () < b then
@@ -197,7 +214,7 @@ r
     value \+ = add;
     value \* = mul;
     value \/ la b = fst (eucl_div_int la b);
-    value \mod la b = snd (eucl_div_int la b);
+    value \mod la b = modulo la b;
   end;
 (*
 /fermat_2sq.out -r 1000000000 235956232074457457
