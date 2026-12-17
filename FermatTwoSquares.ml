@@ -151,31 +151,17 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
               let a' = (int_mul_mod a r b + a2) mod b in
               modulo' r [a' :: la2] b
           | [] →
-              of_int' radix.val a
+              of_int' r a
           end
         | [] → []
       end
     and int_mul_mod a b c =
       if a < max_int / b then a * b mod c
-      else do {
-        let r = radix.val in
-        radix.val := 2;
-        let v =
-          try to_int' radix.val (modulo' 2 (mul_nat radix.val a b).num c)
-          with e → do {
-            radix.val := r;
-            raise e;
-          }
-        in
-        radix.val := r;
-        v
-      }
+      else to_int' 2 (modulo' 2 (mul_nat 2 a b).num c)
     ;
     value modulo la b =
       let r = min b radix.val in
-      {num =
-         modulo' (radix.val mod b)
-           (List.map (fun a → a mod r) la.num) b}
+      {num = modulo' radix.val (List.map (fun a → a mod r) la.num) b}
     ;
     value rec quotient' la b =
       match la with
