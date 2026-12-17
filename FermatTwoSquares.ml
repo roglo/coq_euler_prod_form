@@ -198,8 +198,8 @@ module BigNum =
     value \mod la b = modulo la b;
   end;
 (*
-/fermat_2sq.out -r 1000000000 235956232074457457
-/fermat_2sq.out 235956232074457457
+./fermat_2sq.out -r 1000000000 235956232074457457
+./fermat_2sq.out 235956232074457457
 235956232074457457=1²+0²
 *)
 
