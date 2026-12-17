@@ -240,6 +240,10 @@ problem:
 
 (* a² / b *)
 value squ_div a b =
+let r = BigNum.radix.val in
+let _ = BigNum.set_radix 2 in
+let v = try
+  (* a² = b (a² / b) + a² mod b *)
   let n = BigNum.of_int a in
 (*
 let _ = Printf.eprintf "squ_div %d %d\n%!" a b in
@@ -251,11 +255,21 @@ in
 let _ = Printf.eprintf "squ_div %d %d = %d\n%!" a b r in
 *)
 r
+with e → do {BigNum.set_radix r; raise e}
+in
+let _ = BigNum.set_radix r in
+v
 ;
 
 (*
 problem:
 # squ_div 219661298626971628 235956232074457457;
+
+# value x = 219661298626971628;                     
+value x : int = 219661298626971628
+# BigNum.(of_int x * of_int x / 235956232074457457);
+Exception:
+Failure "BigNum.quotient, too big mul: 10462786478022524 * 2147483648".
 *)
 
 (*
