@@ -159,7 +159,6 @@ module BigNum =
          modulo' (radix.val mod b)
            (List.map (fun a → a mod r) la.num) b}
     ;
-    value max_eucl_div_divisor () = radix.val * radix.val - 1;
     value rec quotient' la b =
       match la with
       | [a :: la1] →
