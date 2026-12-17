@@ -145,6 +145,7 @@ module BigNum =
       | [a :: la1] →
           match la1 with
           | [a2 :: la2] →
+if a ≥ max_int / r then failwith "glop" else
               let a' = ((a * r) mod b + a2) mod b in
               modulo' r [a' :: la2] b
           | [] →
@@ -214,6 +215,12 @@ value nat_mul_mod a b c =
   BigNum.(to_int ((of_int a * of_int b) mod c))
 ;
 
+(*
+problem:
+# nat_mul_mod 4294967296 4294967296 235956232074457457;
+- : int = 0
+*)
+
 (* a² / b *)
 value squ_div a b =
   let n = BigNum.of_int a in
@@ -229,8 +236,6 @@ value rec nat_pow_mod a b c =
 
 (* problem:
 # nat_pow_mod 4294967296 3686816126163397 235956232074457457;
-- : int = 0
-# nat_mul_mod 4294967296 4294967296 235956232074457457;
 - : int = 0
 *)
 
