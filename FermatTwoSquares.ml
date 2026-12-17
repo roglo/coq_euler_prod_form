@@ -82,9 +82,10 @@ module BigNum =
         else loop [a mod radix.val :: l] (a / radix.val)
     ;
     value of_int a = {num = of_int' a};
-    value to_int la =
-      List.fold_left (fun acc a → acc * radix.val + a) 0 la.num
+    value to_int' la =
+      List.fold_left (fun acc a → acc * radix.val + a) 0 la
     ;
+    value to_int la = to_int' la.num;
     value rec add_loop carry la lb =
       match (la, lb) with
       | ([a :: la'], [b :: lb']) →
@@ -145,14 +146,30 @@ module BigNum =
       | [a :: la1] →
           match la1 with
           | [a2 :: la2] →
-if a ≥ max_int / r then failwith (Printf.sprintf "glop %d ≥ %d" a (max_int / r)) else
-              let a' = ((a * r) mod b + a2) mod b in
+(*
+if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) else
+*)
+              let a' = (int_mul_mod a r b + a2) mod b in
               modulo' r [a' :: la2] b
           | [] →
               of_int' a
           end
         | [] → []
       end
+    and int_mul_mod a b c =
+      if a < max_int / b then a * b mod c
+      else do {
+        let r = radix.val in
+        radix.val := 2;
+        let v =
+          try to_int' (modulo' 2 (mul_nat a b).num c) with e → do {
+            radix.val := r;
+            raise e;
+          }
+        in
+        radix.val := r;
+        v
+      }
     ;
     value modulo la b =
       let r = min b radix.val in
