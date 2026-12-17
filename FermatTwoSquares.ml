@@ -145,7 +145,7 @@ module BigNum =
       | [a :: la1] →
           match la1 with
           | [a2 :: la2] →
-if a ≥ max_int / r then failwith "glop" else
+if a ≥ max_int / r then failwith (Printf.sprintf "glop %d ≥ %d" a (max_int / r)) else
               let a' = ((a * r) mod b + a2) mod b in
               modulo' r [a' :: la2] b
           | [] →
