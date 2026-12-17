@@ -243,15 +243,20 @@ value squ_div a b =
   let n = BigNum.of_int a in
 (*
 let _ = Printf.eprintf "squ_div %d %d\n%!" a b in
+*)
 let r =
-*)
   BigNum.(to_int (n * n / b))
-(*
 in
+(*
 let _ = Printf.eprintf "squ_div %d %d = %d\n%!" a b r in
-r
 *)
+r
 ;
+
+(*
+problem:
+# squ_div 219661298626971628 235956232074457457;
+*)
 
 (*
 (* (a ^ b mod c *)
