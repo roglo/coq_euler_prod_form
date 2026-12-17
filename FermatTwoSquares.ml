@@ -157,7 +157,14 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
       end
     and int_mul_mod a b c =
       if a < max_int / b then a * b mod c
-      else to_int' 2 (modulo' 2 (mul_nat 2 a b).num c)
+      else
+let r =
+        to_int' 2 (modulo' 2 (mul_nat 2 a b).num c)
+in
+(*
+let _ = Printf.eprintf "int_mul_mod %d %d %d = %d\n%!" a b c r in
+*)
+r
     ;
     value modulo la b =
       let r = min b radix.val in
