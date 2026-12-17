@@ -241,7 +241,16 @@ problem:
 (* a² / b *)
 value squ_div a b =
   let n = BigNum.of_int a in
+(*
+let _ = Printf.eprintf "squ_div %d %d\n%!" a b in
+let r =
+*)
   BigNum.(to_int (n * n / b))
+(*
+in
+let _ = Printf.eprintf "squ_div %d %d = %d\n%!" a b r in
+r
+*)
 ;
 
 (*
