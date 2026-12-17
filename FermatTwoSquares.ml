@@ -76,16 +76,14 @@ module BigNum =
           (Printf.sprintf "BigNum.set_radix: radix must be ≤ %d" max_radix)
       else radix.val := r
     ;
-    value of_int' a =
+    value of_int' r a =
       loop [] a where rec loop l a =
         if a = 0 then l
-        else loop [a mod radix.val :: l] (a / radix.val)
+        else loop [a mod r :: l] (a / r)
     ;
-    value of_int a = {num = of_int' a};
-    value to_int' la =
-      List.fold_left (fun acc a → acc * radix.val + a) 0 la
-    ;
-    value to_int la = to_int' la.num;
+    value of_int a = {num = of_int' radix.val a};
+    value to_int' r la = List.fold_left (fun acc a → acc * r + a) 0 la;
+    value to_int la = to_int' radix.val la.num;
     value rec add_loop carry la lb =
       match (la, lb) with
       | ([a :: la'], [b :: lb']) →
@@ -122,9 +120,9 @@ module BigNum =
             end
         end
     ;
-    value mul la lb =
-      let la = List.rev la.num in
-      let lb = List.rev lb.num in
+    value mul' r la lb =
+      let la = List.rev la in
+      let lb = List.rev lb in
       let len = List.length la + List.length lb in
       let rev_lc =
         loop 0 0 where rec loop carry i =
@@ -132,7 +130,7 @@ module BigNum =
             if carry = 0 then [] else [carry]
           else
             let acc = convol_prod la lb i carry 0 in
-            [acc mod radix.val :: loop (acc / radix.val) (i + 1)]
+            [acc mod r :: loop (acc / r) (i + 1)]
       in
       {num =
          match List.rev rev_lc with
@@ -140,7 +138,8 @@ module BigNum =
          | l → l
          end}
     ;
-    value mul_nat a b = mul (of_int a) (of_int b);
+    value mul la lb = mul' radix.val la.num lb.num;
+    value mul_nat r a b = mul' r (of_int' r a) (of_int' r b);
     value rec modulo' r la b =
       match la with
       | [a :: la1] →
@@ -152,7 +151,7 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
               let a' = (int_mul_mod a r b + a2) mod b in
               modulo' r [a' :: la2] b
           | [] →
-              of_int' a
+              of_int' radix.val a
           end
         | [] → []
       end
@@ -162,7 +161,8 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
         let r = radix.val in
         radix.val := 2;
         let v =
-          try to_int' (modulo' 2 (mul_nat a b).num c) with e → do {
+          try to_int' radix.val (modulo' 2 (mul_nat radix.val a b).num c)
+          with e → do {
             radix.val := r;
             raise e;
           }
@@ -204,7 +204,7 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
                 in
                 [a / b :: q]
             | [] →
-                of_int' (a / b)
+                of_int' radix.val (a / b)
             end
         | [] → []
       end
