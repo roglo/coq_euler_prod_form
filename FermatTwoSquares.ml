@@ -193,55 +193,8 @@ module BigNum =
       end
     ;
     value quotient la b = {num = quotient' la.num b};
-(*
-    value rec eucl_div_int' la b =
-      match la with
-      | [a :: la1] →
-          if a < b then
-            match la1 with
-            | [a2 :: la2] →
-                if a >= max_int / radix.val then
-                  failwith
-                    (Printf.sprintf
-                       "BigNum.eucl_div, too big mul: %d * %d" a radix.val)
-                else
-                  let a' = a * radix.val + a2 in
-                  eucl_div_int' [a' :: la2] b
-            | [] →
-                ([], of_int' a)
-            end
-          else
-            match la1 with
-            | [a2 :: la2] →
-                let a' = a mod b * radix.val + a2 in
-                let (q, r) = eucl_div_int' [a' :: la2] b in
-                let q =
-                  List.init (1 + List.length la2 - List.length q)
-                    (fun _ → 0) @ q
-                in
-                ([a / b :: q], r)
-            | [] →
-                (of_int' (a / b), of_int' (a mod b))
-            end
-        | [] → ([], [])
-      end
-    ;
-    value rec eucl_div_int la b =
-      if max_eucl_div_divisor () < b then
-        invalid_arg
-          (Printf.sprintf
-             "BigNum.eucl_div_inv: divisor (%d) must be less or equal to %d"
-             b (max_eucl_div_divisor ()))
-      else
-        let (q, r) = eucl_div_int' la.num b in
-        ({num = q}, {num = r})
-    ;
-*)
     value \+ = add;
     value \* = mul;
-(*
-    value \/ la b = fst (eucl_div_int la b);
-*)
     value \/ la b = quotient la b;
     value \mod la b = modulo la b;
   end;
