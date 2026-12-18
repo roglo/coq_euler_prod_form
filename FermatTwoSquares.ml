@@ -281,6 +281,15 @@ value rec nat_pow_mod a b c =
 - : int = 0
 *)
 
+(* problem:
+./fermat_2sq.out 5000000000053
+5000000000053=2106998²+45402²
+
+c'est faux, le bon résultat est
+./resolve_2sq 5000000000053
+5000000000053=2235607²+45402²
+*)
+
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
 (*
@@ -427,7 +436,6 @@ let _ = Printf.eprintf "test 1 : %d*%d mod %d\n%!" i y m in
 (**)
         let a = nat_diff y (i * x) / m in
         let b = (x + i * y) / m in
-(**)
 (*
         let a = BigNum.(to_int ((of_int i * of_int x - of_int y) / m)) in
         let b = (x + i * y) / m in
@@ -442,14 +450,13 @@ let _ = Printf.eprintf "test 2\n%!" in
 *)
         if (y + BigNum.int_mul_mod i x m) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
-(*
+(**)
         let a = (y + i * x) / m in
         let b = nat_diff x (i * y) / m in
-*)
-(**)
+(*
         let a = (y + i * x) / m in
         let b = BigNum.(to_int ((of_int i * of_int y - of_int x) / m)) in
-(**)
+*)
 (*
 let _ = Printf.eprintf "2/ %d=%d²+%d²\n%!" p a b in
 *)
@@ -463,6 +470,8 @@ let _ = Printf.eprintf "voyons plus loin pour p=%d\n%!" p in
 let _ = Printf.eprintf "car (x+iy) mod m = %d\n%!" ((x + i * y) mod m) in
 let _ = Printf.eprintf "    (y+ix) mod m = %d\n%!" ((y + i * x) mod m) in
 let _ = Printf.eprintf "avec x = %d y = %d i = %d m= %d\n%!" x y i m in
+let _ = Printf.eprintf "./factor '(%d+%d*%d)%%%d'\n%!" x i y m in
+let _ = Printf.eprintf "./factor '(%d+%d*%d)%%%d'\n%!" y i x m in
 *)
         resolve_2sq_from_list p i m xyl'
   | [] →
