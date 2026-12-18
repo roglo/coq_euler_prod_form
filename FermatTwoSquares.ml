@@ -292,17 +292,17 @@ c'est faux, le bon résultat est
 
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
-(*
+(**)
 let _ = Printf.eprintf "compute nat_pow_mod %d %d %d\n%!" a b c in
-*)
+(**)
 let r =
   match b with
   | 0 → 1
   | _ →
       let aac = nat_mul_mod a a c in
-(*
+(**)
 let _ = Printf.eprintf "aac = nat_mul_mod %d %d %d = %d\n%!" a a c aac in
-*)
+(**)
       if b mod 2 = 0 then
         nat_pow_mod aac (b / 2) c
       else
@@ -310,9 +310,9 @@ let _ = Printf.eprintf "aac = nat_mul_mod %d %d %d = %d\n%!" a a c aac in
         nat_mul_mod a aac2 c
   end
 in
-(*
+(**)
 let _ = Printf.eprintf "nat_pow_mod %d %d %d = %d\n%!" a b c r in
-*)
+(**)
 r
 ;
 
@@ -428,26 +428,27 @@ value diophante pab pcd =
 value rec resolve_2sq_from_list p i m xyl =
   match xyl with
   | [(x, y) :: xyl'] →
-(*
-let _ = Printf.eprintf "test 1 : %d*%d mod %d\n%!" i y m in
-*)
+(**)
+let _ = Printf.eprintf "test 1 : (%d+%d*%d)%%%d\n%!" x i y m in
+(**)
       if (x + BigNum.int_mul_mod i y m) mod m = 0 then
         (* p=((y-ix)/m)²+((x+iy)/m)² *)
 (**)
+let _ = Printf.eprintf "i*x = %d\n%!" (i * x) in
         let a = nat_diff y (i * x) / m in
         let b = (x + i * y) / m in
 (*
         let a = BigNum.(to_int ((of_int i * of_int x - of_int y) / m)) in
         let b = (x + i * y) / m in
 *)
-(*
+(**)
 let _ = Printf.eprintf "1/ %d=%d²+%d²\n%!" p a b in
-*)
+(**)
         Some (a, b)
       else
-(*
-let _ = Printf.eprintf "test 2\n%!" in
-*)
+(**)
+let _ = Printf.eprintf "test 2 : (%d+%d*%d)%%%d\n%!" y i x m in
+(**)
         if (y + BigNum.int_mul_mod i x m) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
 (**)
@@ -457,27 +458,27 @@ let _ = Printf.eprintf "test 2\n%!" in
         let a = (y + i * x) / m in
         let b = BigNum.(to_int ((of_int i * of_int y - of_int x) / m)) in
 *)
-(*
+(**)
 let _ = Printf.eprintf "2/ %d=%d²+%d²\n%!" p a b in
-*)
+(**)
         Some (a, b)
       else
-(*
+(**)
 let _ = Printf.eprintf "test 1 et 2 : échec\n%!" in
-*)
-(*
+(**)
+(**)
 let _ = Printf.eprintf "voyons plus loin pour p=%d\n%!" p in
 let _ = Printf.eprintf "car (x+iy) mod m = %d\n%!" ((x + i * y) mod m) in
 let _ = Printf.eprintf "    (y+ix) mod m = %d\n%!" ((y + i * x) mod m) in
 let _ = Printf.eprintf "avec x = %d y = %d i = %d m= %d\n%!" x y i m in
 let _ = Printf.eprintf "./factor '(%d+%d*%d)%%%d'\n%!" x i y m in
 let _ = Printf.eprintf "./factor '(%d+%d*%d)%%%d'\n%!" y i x m in
-*)
+(**)
         resolve_2sq_from_list p i m xyl'
   | [] →
-(*
+(**)
 let _ = Printf.eprintf "ah bin non, je trouve pas pour p=%d\n%!" p in
-*)
+(**)
       None
   end.
 
