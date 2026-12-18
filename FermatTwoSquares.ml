@@ -102,6 +102,8 @@ module BigNum =
     value add la lb =
       {num = List.rev (add_loop 0 (List.rev la.num) (List.rev lb.num))}
     ;
+    value opp la = {num = List.map (fun a → -a) la.num};
+    value sub la lb = add la (opp lb);
     value rec convol_prod la lb i acc j =
       if j > i then acc
       else
@@ -205,6 +207,7 @@ u
     ;
     value quotient la b = {num = quotient' la.num b};
     value \+ = add;
+    value \- = sub;
     value \* = mul;
     value \/ la b = quotient la b;
     value \mod la b = modulo la b;
@@ -421,8 +424,14 @@ let _ = Printf.eprintf "test 1 : %d*%d mod %d\n%!" i y m in
 *)
       if (x + BigNum.int_mul_mod i y m) mod m = 0 then
         (* p=((y-ix)/m)²+((x+iy)/m)² *)
+(**)
         let a = nat_diff y (i * x) / m in
         let b = (x + i * y) / m in
+(**)
+(*
+        let a = BigNum.(to_int ((of_int i * of_int x - of_int y) / m)) in
+        let b = (x + i * y) / m in
+*)
 (*
 let _ = Printf.eprintf "1/ %d=%d²+%d²\n%!" p a b in
 *)
@@ -433,8 +442,14 @@ let _ = Printf.eprintf "test 2\n%!" in
 *)
         if (y + BigNum.int_mul_mod i x m) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
+(*
         let a = (y + i * x) / m in
         let b = nat_diff x (i * y) / m in
+*)
+(**)
+        let a = (y + i * x) / m in
+        let b = BigNum.(to_int ((of_int i * of_int y - of_int x) / m)) in
+(**)
 (*
 let _ = Printf.eprintf "2/ %d=%d²+%d²\n%!" p a b in
 *)
