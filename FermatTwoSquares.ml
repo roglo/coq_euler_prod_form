@@ -160,14 +160,7 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
     and int_mul_mod a b c =
       if b = 0 then 0
       else if a < max_int / b then a * b mod c
-      else
-let u =
-        to_int' 2 (modulo' 2 (mul_nat 2 a b).num c)
-in
-(*
-let _ = Printf.eprintf "int_mul_mod %d %d %d = %d\n%!" a b c u in
-*)
-u
+      else to_int' 2 (modulo' 2 (mul_nat 2 a b).num c)
     ;
     value modulo la b =
       let r = min b radix.val in
@@ -242,16 +235,7 @@ let _ = BigNum.set_radix 2 in
 let v = try
   (* a² = b (a² / b) + a² mod b *)
   let n = BigNum.of_int a in
-(*
-let _ = Printf.eprintf "squ_div %d %d\n%!" a b in
-*)
-let r =
   BigNum.(to_int (n * n / b))
-in
-(*
-let _ = Printf.eprintf "squ_div %d %d = %d\n%!" a b r in
-*)
-r
 with e → do {BigNum.set_radix r; raise e}
 in
 let _ = BigNum.set_radix r in
@@ -292,28 +276,16 @@ c'est faux, le bon résultat est
 
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
-(*
-let _ = Printf.eprintf "compute nat_pow_mod %d %d %d\n%!" a b c in
-*)
-let r =
   match b with
   | 0 → 1
   | _ →
       let aac = nat_mul_mod a a c in
-(*
-let _ = Printf.eprintf "aac = nat_mul_mod %d %d %d = %d\n%!" a a c aac in
-*)
       if b mod 2 = 0 then
         nat_pow_mod aac (b / 2) c
       else
         let aac2 = nat_pow_mod aac (b / 2) c in
         nat_mul_mod a aac2 c
   end
-in
-(*
-let _ = Printf.eprintf "nat_pow_mod %d %d %d = %d\n%!" a b c r in
-*)
-r
 ;
 
 value rec prime_decomp_aux cnt n d =
@@ -377,18 +349,10 @@ value rec primitive_root_mod_loop it p g =
 value primitive_root_mod p = primitive_root_mod_loop p p 2;
 
 value sqrt_opp_1_mod p =
-let r =
   let g = primitive_root_mod p in
-(*
-let _ = Printf.eprintf "primitive_root_mod %d = %d\n%!" p g in
-*)
   nat_pow_mod g ((p - 1) / 4) p
-in
-(*
-let _ = Printf.eprintf "sqrt_opp_1_mod %d = %d\n%!" p r in
-*)
-r
 ;
+
 (*
 sqrt_opp_1_mod 235956232074457457 = 0;
 value p = 235956232074457457;
@@ -440,77 +404,36 @@ value glop i x y m =
   m * q * q' + q * r' + r * q' + (r * r' - y) / m
 ;
 
-value rec resolve_2sq_from_list p i m xyl =
-  match xyl with
-  | [(x, y) :: xyl'] →
-(*
-let _ = Printf.eprintf "test 1 : (%d+%d*%d)%%%d\n%!" x i y m in
-*)
-      if (x + BigNum.int_mul_mod i y m) mod m = 0 then
-        (* p=((y-ix)/m)²+((x+iy)/m)² *)
-(*
-let _ = Printf.eprintf "avan = %d\n%!" (nat_diff y (i * x) / m) in
-*)
-let _ = Printf.eprintf "glop = %d\n%!" (glop i x y m) in
-(*
-let _ = Printf.eprintf "voyons... %d > 0 ?\n%!" (i mod m * (x mod m)) in
-*)
-(*
-        let a = nat_diff y (i * x) / m in
-*)
-        let a = glop i x y m in
-(**)
-        let b = (x + i * y) / m in
-(*
-        let a = BigNum.(to_int ((of_int i * of_int x - of_int y) / m)) in
-        let b = (x + i * y) / m in
-*)
-(**)
-let _ = Printf.eprintf "1/ %d=%d²+%d²\n%!" p a b in
-(**)
-        Some (a, b)
-      else
-(*
-let _ = Printf.eprintf "test 2 : (%d+%d*%d)%%%d\n%!" y i x m in
-*)
-        if (y + BigNum.int_mul_mod i x m) mod m = 0 then
-        (* p=((y+ix)/m)²+((x-iy)/m)² *)
-(**)
-(*
-        let a = (y + i * x) / m in
-        let b = nat_diff x (i * y) / m in
-*)
-        let a = (y + i * x) / m in
+(* glip i x y m = (ix+y)/m *)
+value glip i x y m =
+  (* (ix+y)/m = mqq'+qr'+rq'+(rr'+y)/m *)
+  let q = x / m in
+  let q' = i / m in
+  let r = x mod m in
+  let r' = i mod m in
+  m * q * q' + q * r' + r * q' + (r * r' + y) / m
+;
+
 (* problem:
 ./fermat_2sq.out 10000000000273
 *)
-(* autre glop pour a !!!!!!!!!!!!! *)
+
+value rec resolve_2sq_from_list p i m xyl =
+  match xyl with
+  | [(x, y) :: xyl'] →
+      if (x + BigNum.int_mul_mod i y m) mod m = 0 then
+        (* p=((y-ix)/m)²+((x+iy)/m)² *)
+        let a = glop i x y m in
+        let b = glip i y x m in
+        Some (a, b)
+      else if (y + BigNum.int_mul_mod i x m) mod m = 0 then
+        (* p=((y+ix)/m)²+((x-iy)/m)² *)
+        let a = glip i x y m in
         let b = glop i y x m in
-(*
-        let a = (y + i * x) / m in
-        let b = BigNum.(to_int ((of_int i * of_int y - of_int x) / m)) in
-*)
-(**)
-let _ = Printf.eprintf "2/ %d=%d²+%d²\n%!" p a b in
-(**)
         Some (a, b)
       else
-(*
-let _ = Printf.eprintf "test 1 et 2 : échec\n%!" in
-*)
-(*
-let _ = Printf.eprintf "voyons plus loin pour p=%d\n%!" p in
-let _ = Printf.eprintf "car (x+iy) mod m = %d\n%!" ((x + i * y) mod m) in
-let _ = Printf.eprintf "    (y+ix) mod m = %d\n%!" ((y + i * x) mod m) in
-let _ = Printf.eprintf "avec x = %d y = %d i = %d m= %d\n%!" x y i m in
-let _ = Printf.eprintf "./factor '(%d+%d*%d)%%%d'\n%!" x i y m in
-let _ = Printf.eprintf "./factor '(%d+%d*%d)%%%d'\n%!" y i x m in
-*)
         resolve_2sq_from_list p i m xyl'
   | [] →
-(*
-let _ = Printf.eprintf "ah bin non, je trouve pas pour p=%d\n%!" p in
-*)
       None
   end.
 
@@ -581,9 +504,6 @@ and resolve_2sq_loop_for_prime it p =
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
         let m = squ_div i p + 1 in
-(*
-let _ = Printf.eprintf "p=%d i=%d m=%d\n%!" p i m in
-*)
         if m = 1 then Some (i, 1)
         else
           let xyl = resolve_2sq_loop it' m in
