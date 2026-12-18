@@ -265,15 +265,6 @@ value rec nat_pow_mod a b c =
 - : int = 0
 *)
 
-(* problem:
-./fermat_2sq.out 5000000000053
-5000000000053=2106998²+45402²
-
-c'est faux, le bon résultat est
-./resolve_2sq 5000000000053
-5000000000053=2235607²+45402²
-*)
-
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
   match b with
