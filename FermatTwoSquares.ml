@@ -415,7 +415,7 @@ value glip i x y m =
 ;
 
 (* problem:
-./fermat_2sq.out 10000000000273
+/fermat_2sq.out 10000000001441
 *)
 
 value rec resolve_2sq_from_list p i m xyl =
