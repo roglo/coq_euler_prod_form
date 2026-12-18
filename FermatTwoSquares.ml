@@ -412,21 +412,30 @@ value diophante pab pcd =
   (sort_pair (x1, y1), sort_pair (x2, y2))
 ;
 
-value rec resolve_2sq_from_list i m xyl =
+value rec resolve_2sq_from_list p i m xyl =
   match xyl with
   | [(x, y) :: xyl'] →
       if (x + i * y) mod m = 0 then
         (* p=((y-ix)/m)²+((x+iy)/m)² *)
         let a = nat_diff y (i * x) / m in
         let b = (x + i * y) / m in
+let _ = Printf.eprintf "1/ %d=%d²+%d²\n%!" p a b in
         Some (a, b)
       else if (y + i * x) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
         let a = (y + i * x) / m in
         let b = nat_diff x (i * y) / m in
+let _ = Printf.eprintf "2/ %d=%d²+%d²\n%!" p a b in
         Some (a, b)
-      else resolve_2sq_from_list i m xyl'
-  | [] → None
+      else
+let _ = Printf.eprintf "voyons plus loin pour p=%d\n%!" p in
+let _ = Printf.eprintf "car (x+iy) mod m = %d\n%!" ((x + i * y) mod m) in
+let _ = Printf.eprintf "    (y+ix) mod m = %d\n%!" ((y + i * x) mod m) in
+let _ = Printf.eprintf "avec x = %d y = %d i = %d m= %d\n%!" x y i m in
+        resolve_2sq_from_list p i m xyl'
+  | [] →
+let _ = Printf.eprintf "ah bin non, je trouve pas pour p=%d\n%!" p in
+      None
   end.
 
 value rec all_exp sol1 e r rev_rl =
@@ -496,10 +505,11 @@ and resolve_2sq_loop_for_prime it p =
         (* i²+1 ≡ 0 (mod p) *)
         (* i²+1 = m * p *)
         let m = squ_div i p + 1 in
+let _ = Printf.eprintf "p=%d i=%d m=%d\n%!" p i m in
         if m = 1 then Some (i, 1)
         else
           let xyl = resolve_2sq_loop it' m in
-          resolve_2sq_from_list i m xyl
+          resolve_2sq_from_list p i m xyl
   end
 ;
 
