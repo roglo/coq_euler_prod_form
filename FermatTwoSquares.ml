@@ -17,52 +17,6 @@ value string_of_list string_of_elem l =
 
 value string_of_list_int = string_of_list string_of_int;
 
-(* tester ./fermat_2sq.out 943824928297829828 : ne marche pas
-   alors qu'avec mon resolve_2sq de répertoire factor, ça marche
-   et ça donne, même :
-     943824928297829828=956627698²+169376432²
-  ah oui, si on regarde le quart de 943824928297829828
-  on tombe sur un nombre "probablement premier" que cette version-ci
-  ne teste pas
-  $ ./resolve_2sq 235956232074457457
-  235956232074457457=478313849²+84688216²
-  mais, sur notre répertoire :
-  $ ./fermat_2sq.out 235956232074457457
-  ne répond rien.
-  Sous le toplevel, j'obtiens :
-  # sqrt_opp_1_mod 235956232074457457;
-  - : int = 219661298626971628
-  Ça semble bon parce que son carré plus 1 est divisible par
-  235956232074457457. Vérifié dans "factor". C'est marrant, parce
-  que le mieux est d'utiliser le crible quadratique :
-  $ ./factor -qs '219661298626971628*219661298626971628+1'
-  48251086114487607624399710316970385:
-    {5 17} 2405784461170333* 235956232074457457*
-  Et t'as vu ? On retrouve que c'est bien un multiple du nombre, mais
-  un chié multiple puisque c'est 5x17x un gros nombre premier.
-
-  Donc, jusque là, c'est bon. Cependant mon mul_add_div ne fonctionne pas :
-  # value p = 235956232074457457;
-  value p : int = 235956232074457457
-  # value i = sqrt_opp_1_mod p;
-  value i : int = 219661298626971628
-  # mul_add_div i i 1 p;
-  - : int = 204491679199478272
-
-nat_mul_mod 65536 65536 235956232074457457;
-BigNum.(of_int 4294967296 * of_int 4294967296);
-
-  Ça devrait être 5x17x2405784461170333. Mais celui-ci vaut :
-  $ ./factor '5*17*2405784461170333'
-  204491679199478305: 5 17 2405784461170333*
-
-  204491679199478272 vs
-  204491679199478305
-
-  Proche mais faux, probablement à cause du calcul flottant.
-  Donc mul_add_div à revoir...
- *)
-
 module BigNum =
   struct
     type t = {num : list int};
@@ -206,11 +160,6 @@ module BigNum =
     value \/ la b = quotient la b;
     value \mod la b = modulo la b;
   end;
-(*
-./fermat_2sq.out -r 1000000000 235956232074457457
-./fermat_2sq.out 235956232074457457
-235956232074457457=1²+0²
-*)
 
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
 
