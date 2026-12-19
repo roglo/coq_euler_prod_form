@@ -20,14 +20,10 @@ value string_of_list_int = string_of_list string_of_int;
 module BigNum =
   struct
     type t = {num : list int};
-    value max_radix = int_of_float (sqrt (float max_int));
     value radix = ref 10;
     value set_radix r =
       if r < 0 then invalid_arg "BigNum.set_radix: radix must be positive"
       else if r < 2 then invalid_arg "BigNum.set_radix: radix must be >= 2"
-      else if max_radix < r then
-        invalid_arg
-          (Printf.sprintf "BigNum.set_radix: radix must be <= %d" max_radix)
       else radix.val := r
     ;
     value of_int' r a =
@@ -165,6 +161,7 @@ module BigNum =
 
 value sqrt_max_int = int_of_float (sqrt (float max_int));
 
+value max_radix = int_of_float (sqrt (float max_int));
 BigNum.(set_radix max_radix);
 
 (* a * b mod c *)
