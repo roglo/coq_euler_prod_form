@@ -380,8 +380,8 @@ value diophante pab pcd =
   (sort_pair (x1, y1), sort_pair (x2, y2))
 ;
 
-(* glop i x y m = |ix-y|/m *)
-value glop i x y m =
+(* mul_sub_div i x y m = |ix-y|/m *)
+value mul_sub_div i x y m =
   (* x=mq+r
      i=mq'+r'     
      (ix-y)/m = ((mq'+r')(mq+r)-y)/m =
@@ -395,8 +395,8 @@ value glop i x y m =
   m * q * q' + q * r' + r * q' + (r * r' - y) / m
 ;
 
-(* glip i x y m = (ix+y)/m *)
-value glip i x y m =
+(* mul_add_div i x y m = (ix+y)/m *)
+value mul_add_div i x y m =
   (* (ix+y)/m = mqq'+qr'+rq'+(rr'+y)/m *)
   let q = x / m in
   let q' = i / m in
@@ -414,13 +414,13 @@ value rec resolve_2sq_from_list p i m xyl =
   | [(x, y) :: xyl'] →
       if (x + BigNum.int_mul_mod i y m) mod m = 0 then
         (* p=((y-ix)/m)²+((x+iy)/m)² *)
-        let a = glop i x y m in
-        let b = glip i y x m in
+        let a = mul_sub_div i x y m in
+        let b = mul_add_div i y x m in
         Some (a, b)
       else if (y + BigNum.int_mul_mod i x m) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
-        let a = glip i x y m in
-        let b = glop i y x m in
+        let a = mul_add_div i x y m in
+        let b = mul_sub_div i y x m in
         Some (a, b)
       else
         resolve_2sq_from_list p i m xyl'
