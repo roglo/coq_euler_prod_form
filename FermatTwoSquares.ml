@@ -297,16 +297,25 @@ value rec resolve_2sq_from_list p i m xyl =
         (* p=((y-ix)/m)²+((x+iy)/m)² *)
         let a = mul_sub_div i x y m in
         let b = mul_add_div i y x m in
+(**)
+let _ = Printf.eprintf "1/ p=%d a=%d b=%d\n%!" p a b in
+(**)
         Some (a, b)
       else if (y + BigNum.int_mul_mod i x m) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
         let a = mul_add_div i x y m in
         let b = mul_sub_div i y x m in
+(**)
+let _ = Printf.eprintf "2/ p=%d a=%d b=%d\n%!" p a b in
+(**)
         Some (a, b)
       else
+(**)
+let _ = Printf.eprintf "3/ p=%d\n%!" p in
+(**)
         resolve_2sq_from_list p i m xyl'
   | [] →
-      None
+      failwith "None"
   end.
 
 value rec all_exp sol1 e r rev_rl =
@@ -314,6 +323,9 @@ value rec all_exp sol1 e r rev_rl =
   | 0 | 1 → [r :: rev_rl]
   | _ →
       let e' = e - 1 in
+(*
+let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (fst r)) (snd r) in
+*)
       all_exp sol1 e' r [(sol1, e-1) :: rev_rl]
   end
 ;
@@ -384,6 +396,9 @@ and resolve_2sq_loop_for_prime it p =
 ;
 
 value resolve_2sq n =
+(**)
+let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
+(**)
   if n = 1 then [(1, 0)] else resolve_2sq_loop n n
 ;
 
