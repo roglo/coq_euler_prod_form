@@ -73,7 +73,7 @@ module BigNum =
       else if r < 2 then invalid_arg "BigNum.set_radix: radix must be >= 2"
       else if max_radix < r then
         invalid_arg
-          (Printf.sprintf "BigNum.set_radix: radix must be ≤ %d" max_radix)
+          (Printf.sprintf "BigNum.set_radix: radix must be <= %d" max_radix)
       else radix.val := r
     ;
     value of_int' r a =
@@ -110,9 +110,7 @@ module BigNum =
         match List.nth_opt la j with
         | Some x →
             match List.nth_opt lb (i - j) with
-            | Some y →
-(* ah bin non, x * y peut déborder ! *)
-                convol_prod la lb i (acc + x * y) (j + 1)
+            | Some y → convol_prod la lb i (acc + x * y) (j + 1)
             | None → convol_prod la lb i acc (j + 1)
             end
         | None →
@@ -147,9 +145,6 @@ module BigNum =
       | [a :: la1] →
           match la1 with
           | [a2 :: la2] →
-(*
-if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) else
-*)
               let a' = (int_mul_mod a r b + a2) mod b in
               modulo' r [a' :: la2] b
           | [] →
@@ -199,6 +194,12 @@ if a ≥ max_int / r then failwith (Printf.sprintf "glop %d * %d mod %d" a r b) 
       end
     ;
     value quotient la b = {num = quotient' la.num b};
+    value with_radix r f = do {
+      let old_r = radix.val in
+      set_radix r;
+      let u = try f () with e → do { radix.val := old_r; raise e } in
+      radix.val := old_r; u
+    };
     value \+ = add;
     value \- = sub;
     value \* = mul;
@@ -222,48 +223,14 @@ value nat_mul_mod a b c =
   BigNum.(to_int ((of_int a * of_int b) mod c))
 ;
 
-(*
-problem:
-# nat_mul_mod 4294967296 4294967296 235956232074457457;
-- : int = 0
-*)
-
 (* a² / b *)
 value squ_div a b =
-let r = BigNum.radix.val in
-let _ = BigNum.set_radix 2 in
-let v = try
-  (* a² = b (a² / b) + a² mod b *)
-  let n = BigNum.of_int a in
-  BigNum.(to_int (n * n / b))
-with e → do {BigNum.set_radix r; raise e}
-in
-let _ = BigNum.set_radix r in
-v
+  BigNum.(
+    with_radix 2
+      (fun _ →
+         let n = BigNum.of_int a in
+         to_int (n * n / b)))
 ;
-
-(*
-problem:
-# squ_div 219661298626971628 235956232074457457;
-
-# value x = 219661298626971628;                     
-value x : int = 219661298626971628
-# BigNum.(of_int x * of_int x / 235956232074457457);
-Exception:
-Failure "BigNum.quotient, too big mul: 10462786478022524 * 2147483648".
-*)
-
-(*
-(* (a ^ b mod c *)
-value rec nat_pow_mod a b c =
-  BigNum.((of_int a ** b) mod c)
-;
-*)
-
-(* problem:
-# nat_pow_mod 4294967296 3686816126163397 235956232074457457;
-- : int = 0
-*)
 
 (* a ^ b mod c *)
 value rec nat_pow_mod a b c =
@@ -344,21 +311,6 @@ value sqrt_opp_1_mod p =
   nat_pow_mod g ((p - 1) / 4) p
 ;
 
-(*
-sqrt_opp_1_mod 235956232074457457 = 0;
-value p = 235956232074457457;
-value g = 2;
-nat_pow_mod g ((p - 1) / 4) p;
-nat_pow_mod 2 58989058018614364 235956232074457457;
-nat_mul_mod 4294967296 4294967296 235956232074457457;
-BigNum.({num=[4; 0; 0]} mod 235956232074457457);
-BigNum.(eucl_div_int {num = [4; 0; 0]} 235956232074457457);
-BigNum.(eucl_div_int {num = [8589934592; 0]} 235956232074457457);
-
-D'après le répertoire factor, on a :
-p=235956232074457457 i=16294933447485829
-*)
-
 value nat_diff a b = if a < b then b - a else a - b;
 
 value sort_pair (a, b) = if a ≤ b then (b, a) else (a, b);
@@ -382,59 +334,15 @@ value diophante pab pcd =
 
 (* mul_sub_div i x y m = |ix-y|/m *)
 value mul_sub_div i x y m =
-  (* x=mq+r
-     i=mq'+r'     
-     (ix-y)/m = ((mq'+r')(mq+r)-y)/m =
-     (m²qq'+m(qr'+rq')+rr'-y)/m -
-     mqq'+qr'+rq'+(rr'-y)/m
-  *)
-(*
-  let q = x / m in
-  let q' = i / m in
-  let r = x mod m in
-  let r' = i mod m in
-  m * q * q' + q * r' + r * q' + (r * r' - y) / m
-*)
-let old_r = BigNum.radix.val in
-let _ = BigNum.set_radix 2 in
-  let q = BigNum.of_int (x / m) in
-  let q' = BigNum.of_int (i / m) in
-  let r = BigNum.of_int (x mod m) in
-  let r' = BigNum.of_int (i mod m) in
-  let m' = BigNum.of_int m in
-  let y' = BigNum.of_int y in
-let u =
-  BigNum.(to_int (m' * q * q' + q * r' + r * q' + (r * r' - y') / m))
-in
-let _ = BigNum.set_radix old_r in
-u
-(**)
+  BigNum.(
+    with_radix 2 (fun _ → to_int ((of_int i * of_int x - of_int y) / m)))
 ;
 
 (* mul_add_div i x y m = (ix+y)/m *)
 value mul_add_div i x y m =
-  (* (ix+y)/m = mqq'+qr'+rq'+(rr'+y)/m *)
-  let q = x / m in
-  let q' = i / m in
-  let r = x mod m in
-  let r' = i mod m in
-let _ = assert (m * q * q' ≥ 0) in
-let _ = assert (q * r' ≥ 0) in
-let _ = assert (r * q' ≥ 0) in
-let old_r = BigNum.radix.val in
-let _ = BigNum.set_radix 2 in
-  let u = BigNum.(to_int ((of_int r * of_int r' + of_int y) / m)) in
-let _ = BigNum.set_radix old_r in
-(*
-let _ = assert (r * r' ≥ 0) in
-  m * q * q' + q * r' + r * q' + (r * r' + y) / m
-*)
-  m * q * q' + q * r' + r * q' + u
+  BigNum.(
+    with_radix 2 (fun _ → to_int ((of_int i * of_int x + of_int y) / m)))
 ;
-
-(* problem:
-/fermat_2sq.out 10000000001441
-*)
 
 value rec resolve_2sq_from_list p i m xyl =
   match xyl with
