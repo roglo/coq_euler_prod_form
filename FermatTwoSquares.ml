@@ -388,11 +388,27 @@ value mul_sub_div i x y m =
      (m²qq'+m(qr'+rq')+rr'-y)/m -
      mqq'+qr'+rq'+(rr'-y)/m
   *)
+(*
   let q = x / m in
   let q' = i / m in
   let r = x mod m in
   let r' = i mod m in
   m * q * q' + q * r' + r * q' + (r * r' - y) / m
+*)
+let old_r = BigNum.radix.val in
+let _ = BigNum.set_radix 2 in
+  let q = BigNum.of_int (x / m) in
+  let q' = BigNum.of_int (i / m) in
+  let r = BigNum.of_int (x mod m) in
+  let r' = BigNum.of_int (i mod m) in
+  let m' = BigNum.of_int m in
+  let y' = BigNum.of_int y in
+let u =
+  BigNum.(to_int (m' * q * q' + q * r' + r * q' + (r * r' - y') / m))
+in
+let _ = BigNum.set_radix old_r in
+u
+(**)
 ;
 
 (* mul_add_div i x y m = (ix+y)/m *)
@@ -402,7 +418,18 @@ value mul_add_div i x y m =
   let q' = i / m in
   let r = x mod m in
   let r' = i mod m in
+let _ = assert (m * q * q' ≥ 0) in
+let _ = assert (q * r' ≥ 0) in
+let _ = assert (r * q' ≥ 0) in
+let old_r = BigNum.radix.val in
+let _ = BigNum.set_radix 2 in
+  let u = BigNum.(to_int ((of_int r * of_int r' + of_int y) / m)) in
+let _ = BigNum.set_radix old_r in
+(*
+let _ = assert (r * r' ≥ 0) in
   m * q * q' + q * r' + r * q' + (r * r' + y) / m
+*)
+  m * q * q' + q * r' + r * q' + u
 ;
 
 (* problem:
