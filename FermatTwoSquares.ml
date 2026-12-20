@@ -357,6 +357,9 @@ let _ = Printf.eprintf "- rev_rl %s\n%!" (string_of_list (fun ((x, y), z) → Pr
                   [sort_pair sol1; sort_pair sol2 :: sl])
                [] sol_list
            in
+(*
+let _ = Printf.eprintf "for %d: %s\n%!" n (string_of_list (fun (x, y) → Printf.sprintf "(%d,%d)" x y) sl) in
+*)
            list_uniq (fun s1 s2 → fst s1 = fst s2)
              (bsort compare_sol sl)
        end)
