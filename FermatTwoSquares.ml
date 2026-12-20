@@ -330,28 +330,8 @@ let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (f
   end
 ;
 
-value rec resolve_2sq_for_prime_4k_1 p =
-  let i = sqrt_opp_1_mod p in
-  (* i²+1 ≡ 0 (mod p) *)
-  (* i²+1 = m * p *)
-  let m = squ_div i p + 1 in
-  if m = 1 then Some (i, 1)
-  else
-    let xyl = resolve_2sq_for_any m in
-    resolve_2sq_from_list p i m xyl
-and resolve_2sq_for_any (n : int) =
-  let pd = prime_decomp_with_power n in
-  let rl =
-    List.fold_left
-      (fun rev_rl (p, e) →
-         if p = 2 then [((1, 1), e) :: rev_rl]
-         else
-           match resolve_2sq_for_prime_4k_1 p with
-           | Some sol → [(sol, e) :: rev_rl]
-           | None → []
-           end)
-    [] pd
-  in
+value solutions rl =
+let _ = Printf.eprintf "solutions %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rl) in
   let rev_rl =
     List.fold_left
       (fun rev_rl r →
@@ -378,6 +358,31 @@ and resolve_2sq_for_any (n : int) =
     [] (List.rev rev_rl)
 ;
 
+value rec resolve_2sq_for_prime_4k_1 p =
+  let i = sqrt_opp_1_mod p in
+  (* i²+1 ≡ 0 (mod p) *)
+  (* i²+1 = m * p *)
+  let m = squ_div i p + 1 in
+  if m = 1 then Some (i, 1)
+  else
+    let xyl = resolve_2sq_for_any m in
+    resolve_2sq_from_list p i m xyl
+and resolve_2sq_for_any (n : int) =
+  let pd = prime_decomp_with_power n in
+  let rl =
+    List.fold_left
+      (fun rev_rl (p, e) →
+         if p = 2 then [((1, 1), e) :: rev_rl]
+         else
+           match resolve_2sq_for_prime_4k_1 p with
+           | Some sol → [(sol, e) :: rev_rl]
+           | None → []
+           end)
+    [] pd
+  in
+  solutions rl
+;
+
 value resolve_2sq n =
 (*
 let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
@@ -400,30 +405,7 @@ let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
                end)
           [] pd
       in
-      let rev_rl =
-        List.fold_left
-          (fun rev_rl r →
-              let (sol1, e) = r in
-              all_exp sol1 e r rev_rl)
-          [] rl
-      in
-      List.fold_left
-        (fun sol_list r →
-           let (sol1, e) = r in
-           match sol_list with
-           | [] → [sort_pair sol1]
-           | _ →
-               let sl =
-                 List.fold_left
-                   (fun sl sol2 →
-                      let (sol1, sol2) = diophante sol1 sol2 in
-                      [sort_pair sol1; sort_pair sol2 :: sl])
-                   [] sol_list
-               in
-               list_uniq (fun s1 s2 → fst s1 = fst s2)
-                 (bsort compare_sol sl)
-           end)
-        [] (List.rev rev_rl)
+      solutions rl
 ;
 
 value resolve_and_print n =
