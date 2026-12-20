@@ -330,6 +330,8 @@ let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (f
   end
 ;
 
+value int_pow a b = int_of_float (float a ** float b);
+
 value solutions n rl =
 (*
 let _ = Printf.eprintf "- %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rl) in
@@ -341,9 +343,9 @@ let _ = Printf.eprintf "- %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sp
           all_exp sol1 e [r :: rev_rl])
       [] rl
   in
-(*
-let _ = Printf.eprintf "- %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) (List.rev rev_rl)) in
-*)
+(**)
+let _ = Printf.eprintf "- %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "(((%d,%d),%d),%d)" x y z (int_pow (x*x+y*y) z)) (List.rev rev_rl)) in
+(**)
   List.fold_left
     (fun sol_list r →
        let (sol1, e) = r in
@@ -378,6 +380,7 @@ value rec resolve_2sq_for_prime_4k_1 p =
     resolve_2sq_from_list p i m xyl
 and resolve_2sq_for_any (n : int) =
   let pd = prime_decomp_with_power n in
+let _ = Printf.eprintf "%d=%s\n%!" n (string_of_list (fun (x, y) → Printf.sprintf "%d^%d" x y) pd) in
   let rl =
     List.fold_left
       (fun rev_rl (p, e) →
