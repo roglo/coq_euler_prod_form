@@ -330,26 +330,26 @@ let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (f
   end
 ;
 
-value rec resolve_2sq_loop_for_prime p =
-    if p = 2 then Some (1, 1)
-    else
-      let i = sqrt_opp_1_mod p in
-      (* i²+1 ≡ 0 (mod p) *)
-      (* i²+1 = m * p *)
-      let m = squ_div i p + 1 in
-      if m = 1 then Some (i, 1)
-      else
-        let xyl = resolve_2sq_for_any m in
-        resolve_2sq_from_list p i m xyl
+value rec resolve_2sq_for_prime_4k_1 p =
+  let i = sqrt_opp_1_mod p in
+  (* i²+1 ≡ 0 (mod p) *)
+  (* i²+1 = m * p *)
+  let m = squ_div i p + 1 in
+  if m = 1 then Some (i, 1)
+  else
+    let xyl = resolve_2sq_for_any m in
+    resolve_2sq_from_list p i m xyl
 and resolve_2sq_for_any (n : int) =
   let pd = prime_decomp_with_power n in
   let rl =
     List.fold_left
       (fun rev_rl (p, e) →
-         match resolve_2sq_loop_for_prime p with
-         | Some sol → [(sol, e) :: rev_rl]
-         | None → []
-         end)
+         if p = 2 then [((1, 1), e) :: rev_rl]
+         else
+           match resolve_2sq_for_prime_4k_1 p with
+           | Some sol → [(sol, e) :: rev_rl]
+           | None → []
+           end)
     [] pd
   in
   let rev_rl =
@@ -394,7 +394,7 @@ let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
                if p mod 4 = 3 && e mod 2 = 0 then
                  [((p, 0), e / 2) :: rev_rl]
                else
-                 match resolve_2sq_loop_for_prime p with
+                 match resolve_2sq_for_prime_4k_1 p with
                  | Some sol → [(sol, e) :: rev_rl]
                  | None → []
                  end)
