@@ -370,6 +370,7 @@ value rec resolve_2sq_for_prime_4k_1 p =
   let i = sqrt_opp_1_mod p in
   (* i²+1 ≡ 0 (mod p) *)
   (* i²+1 = m * p *)
+  let i = min i (p - i) in
   let m = squ_div i p + 1 in
   if m = 1 then Some (i, 1)
   else
