@@ -297,22 +297,22 @@ value rec resolve_2sq_from_list p i m xyl =
         (* p=((y-ix)/m)²+((x+iy)/m)² *)
         let a = mul_sub_div i x y m in
         let b = mul_add_div i y x m in
-(**)
+(*
 let _ = Printf.eprintf "1/ p=%d a=%d b=%d\n%!" p a b in
-(**)
+*)
         Some (a, b)
       else if (y + BigNum.int_mul_mod i x m) mod m = 0 then
         (* p=((y+ix)/m)²+((x-iy)/m)² *)
         let a = mul_add_div i x y m in
         let b = mul_sub_div i y x m in
-(**)
+(*
 let _ = Printf.eprintf "2/ p=%d a=%d b=%d\n%!" p a b in
-(**)
+*)
         Some (a, b)
       else
-(**)
+(*
 let _ = Printf.eprintf "3/ p=%d\n%!" p in
-(**)
+*)
         resolve_2sq_from_list p i m xyl'
   | [] →
       failwith "None"
@@ -330,11 +330,70 @@ let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (f
   end
 ;
 
-value rec resolve_2sq_loop it (n : int) =
+value rec resolve_2sq_loop_for_prime it p =
+  match it with
+  | 0 → None
+  | _ →
+      let it' = it - 1 in
+      if p = 2 then Some (1, 1)
+      else
+        let i = sqrt_opp_1_mod p in
+        (* i²+1 ≡ 0 (mod p) *)
+        (* i²+1 = m * p *)
+        let m = squ_div i p + 1 in
+        if m = 1 then Some (i, 1)
+        else
+          let xyl = resolve_2sq_loop it' m in
+          resolve_2sq_from_list p i m xyl
+  end
+and resolve_2sq_loop it (n : int) =
   match it with
   | 0 → []
   | _ →
       let it' = it - 1 in
+      let pd = prime_decomp_with_power n in
+      let rl =
+        List.fold_left
+          (fun rev_rl (p, e) →
+               match resolve_2sq_loop_for_prime it' p with
+               | Some sol → [(sol, e) :: rev_rl]
+               | None → []
+               end)
+          [] pd
+      in
+      let rev_rl =
+        List.fold_left
+          (fun rev_rl r →
+              let (sol1, e) = r in
+              all_exp sol1 e r rev_rl)
+          [] rl
+      in
+      List.fold_left
+        (fun sol_list r →
+           let (sol1, e) = r in
+           match sol_list with
+           | [] → [sort_pair sol1]
+           | _ →
+               let sl =
+                 List.fold_left
+                   (fun sl sol2 →
+                      let (sol1, sol2) = diophante sol1 sol2 in
+                      [sort_pair sol1; sort_pair sol2 :: sl])
+                   [] sol_list
+               in
+               list_uniq (fun s1 s2 → fst s1 = fst s2)
+                 (bsort compare_sol sl)
+           end)
+        [] (List.rev rev_rl)
+  end
+;
+
+value resolve_2sq n =
+(*
+let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
+*)
+  if n = 1 then [(1, 0)]
+  else
       let pd = prime_decomp_with_power n in
       if List.exists (fun (p, k) → p mod 4 = 3 && k mod 2 = 1) pd then
         []
@@ -345,7 +404,7 @@ value rec resolve_2sq_loop it (n : int) =
                if p mod 4 = 3 && e mod 2 = 0 then
                  [((p, 0), e / 2) :: rev_rl]
                else
-                 match resolve_2sq_loop_for_prime it' p with
+                 match resolve_2sq_loop_for_prime p p with
                  | Some sol → [(sol, e) :: rev_rl]
                  | None → []
                  end)
@@ -375,31 +434,6 @@ value rec resolve_2sq_loop it (n : int) =
                    (bsort compare_sol sl)
              end)
           [] (List.rev rev_rl)
-  end
-and resolve_2sq_loop_for_prime it p =
-  match it with
-  | 0 → None
-  | _ →
-      let it' = it - 1 in
-      if p = 2 then Some (1, 1)
-      else if p mod 4 = 3 then None
-      else
-        let i = sqrt_opp_1_mod p in
-        (* i²+1 ≡ 0 (mod p) *)
-        (* i²+1 = m * p *)
-        let m = squ_div i p + 1 in
-        if m = 1 then Some (i, 1)
-        else
-          let xyl = resolve_2sq_loop it' m in
-          resolve_2sq_from_list p i m xyl
-  end
-;
-
-value resolve_2sq n =
-(**)
-let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
-(**)
-  if n = 1 then [(1, 0)] else resolve_2sq_loop n n
 ;
 
 value resolve_and_print n =
