@@ -330,8 +330,8 @@ let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (f
   end
 ;
 
-value solutions rl =
-let _ = Printf.eprintf "solutions %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rl) in
+value solutions n rl =
+let _ = Printf.eprintf "%d solutions %s\n%!" n (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rl) in
   let rev_rl =
     List.fold_left
       (fun rev_rl r →
@@ -380,7 +380,7 @@ and resolve_2sq_for_any (n : int) =
            end)
     [] pd
   in
-  solutions rl
+  solutions n rl
 ;
 
 value resolve_2sq n =
@@ -405,7 +405,7 @@ let _ = Printf.eprintf "*** resolve_2sq %d\n%!" n in
                end)
           [] pd
       in
-      solutions rl
+      solutions n rl
 ;
 
 value resolve_and_print n =
