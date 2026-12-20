@@ -332,7 +332,7 @@ let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (f
 
 value solutions n rl =
 (*
-let _ = Printf.eprintf "%d : solutions %s\n%!" n (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rl) in
+let _ = Printf.eprintf "- %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rl) in
 *)
   let rev_rl =
     List.fold_left
@@ -342,7 +342,7 @@ let _ = Printf.eprintf "%d : solutions %s\n%!" n (string_of_list (fun ((x, y), z
       [] rl
   in
 (*
-let _ = Printf.eprintf "- rev_rl %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) rev_rl) in
+let _ = Printf.eprintf "- %s\n%!" (string_of_list (fun ((x, y), z) → Printf.sprintf "((%d,%d),%d)" x y z) (List.rev rev_rl)) in
 *)
   List.fold_left
     (fun sol_list r →
