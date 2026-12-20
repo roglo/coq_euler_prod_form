@@ -318,15 +318,15 @@ let _ = Printf.eprintf "3/ p=%d\n%!" p in
       failwith "None"
   end.
 
-value rec all_exp sol1 e r rev_rl =
+value rec all_exp sol1 e rev_rl =
   match e with
-  | 0 | 1 → [r :: rev_rl]
+  | 0 | 1 → rev_rl
   | _ →
       let e' = e - 1 in
 (*
 let _ = Printf.eprintf "all_exp e=%d r=((%d,%d),%d)\n%!" e (fst (fst r)) (snd (fst r)) (snd r) in
 *)
-      all_exp sol1 e' r [(sol1, e-1) :: rev_rl]
+      all_exp sol1 e' [(sol1, e-1) :: rev_rl]
   end
 ;
 
@@ -338,7 +338,7 @@ let _ = Printf.eprintf "%d : solutions %s\n%!" n (string_of_list (fun ((x, y), z
     List.fold_left
       (fun rev_rl r →
           let (sol1, e) = r in
-          all_exp sol1 e r rev_rl)
+          all_exp sol1 e [r :: rev_rl])
       [] rl
   in
 (*
