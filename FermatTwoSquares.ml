@@ -337,13 +337,7 @@ value solutions n rl =
            let sl =
              List.fold_left
                (fun sl sol2 →
-(*
-let _ = Printf.eprintf "diophante (%d,%d) (%d,%d)%!" (fst sol1) (snd sol1) (fst sol2) (snd sol2) in
-*)
                   let (sol1, sol2) = diophante sol1 sol2 in
-(*
-let _ = Printf.eprintf "= (%d,%d) (%d,%d)\n%!" (fst sol1) (snd sol1) (fst sol2) (snd sol2) in
-*)
                   [sort_pair sol1; sort_pair sol2 :: sl])
                [] sol_list
            in
