@@ -362,7 +362,8 @@ and resolve_2sq_for_any (n : int) =
   let rl =
     List.map
       (fun (p, e) →
-         ((if p = 2 then (1, 1) else resolve_2sq_for_prime_4k_1 p), e))
+         let sol = if p = 2 then (1, 1) else resolve_2sq_for_prime_4k_1 p in
+         (sol, e))
       pd
   in
   solutions n rl
@@ -376,14 +377,11 @@ value resolve_2sq n =
       []
     else
       let rl =
-        List.fold_left
-          (fun rev_rl (p, e) →
-             if p mod 4 = 3 then
-               [((p, 0), e / 2) :: rev_rl]
-             else
-               let sol = resolve_2sq_for_prime_4k_1 p in
-               [(sol, e) :: rev_rl])
-          [] pd
+        List.map
+          (fun (p, e) →
+             if p mod 4 = 3 then ((p, 0), e / 2)
+             else (resolve_2sq_for_prime_4k_1 p, e))
+          pd
       in
       solutions n rl
 ;
