@@ -347,7 +347,7 @@ value solutions n rl =
     [] (List.rev rev_rl)
 ;
 
-value rec resolve_2sq_for_prime_4k_1 p =
+value rec resolve_2sq_for_prime_4k_1_or_2 p =
   let i = sqrt_opp_1_mod p in
   (* i²+1 ≡ 0 (mod p) *)
   (* i²+1 = m * p *)
@@ -360,11 +360,7 @@ value rec resolve_2sq_for_prime_4k_1 p =
 and resolve_2sq_for_any (n : int) =
   let pd = prime_decomp_with_power n in
   let rl =
-    List.map
-      (fun (p, e) →
-         let sol = if p = 2 then (1, 1) else resolve_2sq_for_prime_4k_1 p in
-         (sol, e))
-      pd
+    List.map (fun (p, e) → (resolve_2sq_for_prime_4k_1_or_2 p, e)) pd
   in
   solutions n rl
 ;
@@ -380,7 +376,7 @@ value resolve_2sq n =
         List.map
           (fun (p, e) →
              if p mod 4 = 3 then ((p, 0), e / 2)
-             else (resolve_2sq_for_prime_4k_1 p, e))
+             else (resolve_2sq_for_prime_4k_1_or_2 p, e))
           pd
       in
       solutions n rl
