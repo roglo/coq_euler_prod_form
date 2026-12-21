@@ -337,7 +337,13 @@ value solutions n rl =
            let sl =
              List.fold_left
                (fun sl sol2 →
+(*
+let _ = Printf.eprintf "diophante (%d,%d) (%d,%d)%!" (fst sol1) (snd sol1) (fst sol2) (snd sol2) in
+*)
                   let (sol1, sol2) = diophante sol1 sol2 in
+(*
+let _ = Printf.eprintf "= (%d,%d) (%d,%d)\n%!" (fst sol1) (snd sol1) (fst sol2) (snd sol2) in
+*)
                   [sort_pair sol1; sort_pair sol2 :: sl])
                [] sol_list
            in
@@ -355,14 +361,12 @@ value rec resolve_2sq_for_prime_4k_1_or_2 p =
   let m = squ_div i p + 1 in
   if m = 1 then (i, 1)
   else
-    let xyl = resolve_2sq_for_any m in
+    let pd = prime_decomp_with_power m in
+    let rl =
+      List.map (fun (p, e) → (resolve_2sq_for_prime_4k_1_or_2 p, e)) pd
+    in
+    let xyl = solutions m rl in
     resolve_2sq_from_list p i m xyl
-and resolve_2sq_for_any (n : int) =
-  let pd = prime_decomp_with_power n in
-  let rl =
-    List.map (fun (p, e) → (resolve_2sq_for_prime_4k_1_or_2 p, e)) pd
-  in
-  solutions n rl
 ;
 
 value resolve_2sq n =
