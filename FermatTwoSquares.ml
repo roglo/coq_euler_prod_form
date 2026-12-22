@@ -159,8 +159,6 @@ module BigNum =
 
 (* BigNum.(of_int 239 * of_int 4649 + of_int 18) *)
 
-value sqrt_max_int = int_of_float (sqrt (float max_int));
-
 value max_radix = int_of_float (sqrt (float max_int));
 BigNum.(set_radix max_radix);
 
@@ -319,8 +317,6 @@ value rec all_exp sol1 e rev_rl =
       all_exp sol1 e' [{sol_ab = sol1; sol_pow = e-1} :: rev_rl]
   end
 ;
-
-value int_pow a b = int_of_float (float a ** float b);
 
 value solutions n rl =
   let rev_rl =
