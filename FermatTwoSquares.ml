@@ -324,6 +324,7 @@ value rec all_exp sol1 e rev_rl =
 ;
 
 value solutions n rl =
+let _ = Printf.eprintf "solutions %d: %s\n%!" n (string_of_list (fun r → Printf.sprintf "{sol_ab = (%d,%d); sol_pow = %d}" (fst r.sol_ab) (snd r.sol_ab) r.sol_pow) rl) in
   let rev_rl =
     List.fold_left
       (fun rev_rl r →
@@ -365,6 +366,7 @@ value rec resolve_2sq_for_prime_4k_1_or_2 p =
            {sol_ab = resolve_2sq_for_prime_4k_1_or_2 p; sol_pow = e}) pd
     in
     let xyl = solutions m rl in
+let _ = Printf.eprintf "resolve_2sq_from_list %d: %s\n%!" p (string_of_list (fun r → Printf.sprintf "(%d,%d)" (fst r) (snd r)) xyl) in
     resolve_2sq_from_list p i m xyl
 ;
 
