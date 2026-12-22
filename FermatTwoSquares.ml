@@ -4,15 +4,15 @@
 
 value bsort le la = List.sort (fun a b → if le a b then -1 else 1) la;
 
-value rec string_of_list_sep_semi soe s =
+value rec string_of_list_sep soe s sep =
   fun
   | [] → s
   | [a] → s ^ soe a
-  | [a :: l] → s ^ soe a ^ string_of_list_sep_semi soe "; " l
+  | [a :: l] → s ^ soe a ^ string_of_list_sep soe sep sep l
   end
 ;
 value string_of_list string_of_elem l =
-  string_of_list_sep_semi string_of_elem "[" l ^ "]"
+  "[" ^ string_of_list_sep string_of_elem "" "; " l ^ "]"
 ;
 
 value string_of_list_int = string_of_list string_of_int;
@@ -194,10 +194,11 @@ value rec prime_decomp_aux cnt n d =
   if cnt = 0 then []
   else
     let c = cnt - 1 in
-    if n / d < d then [n]
+    let q = n / d in
+    if q < d then [n]
     else
       match n mod d with
-      | 0 → [d :: prime_decomp_aux c (n / d) d]
+      | 0 → [d :: prime_decomp_aux c q d]
       | _ → prime_decomp_aux c n (d + 1)
       end
 ;
@@ -367,6 +368,9 @@ value resolve_2sq n =
   if n = 1 then [(1, 0)]
   else
     let pd = prime_decomp_with_power n in
+(*
+let _ = Printf.eprintf "%d=%s\n%!" n (string_of_list_sep (fun (p, e) → string_of_int p ^ if e = 1 then "" else "^" ^ string_of_int e) "" "*" pd) in
+*)
     if List.exists (fun (p, k) → p mod 4 = 3 && k mod 2 = 1) pd then
       []
     else
