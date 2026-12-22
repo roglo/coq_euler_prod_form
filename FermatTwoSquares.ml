@@ -309,12 +309,14 @@ value rec resolve_2sq_from_list p i m xyl =
       failwith "resolve_2sq_from_list"
   end.
 
+type sol = { sol_ab : (int * int); sol_pow : int };
+
 value rec all_exp sol1 e rev_rl =
   match e with
   | 0 | 1 → rev_rl
   | _ →
       let e' = e - 1 in
-      all_exp sol1 e' [(sol1, e-1) :: rev_rl]
+      all_exp sol1 e' [{sol_ab = sol1; sol_pow = e-1} :: rev_rl]
   end
 ;
 
@@ -324,13 +326,13 @@ value solutions n rl =
   let rev_rl =
     List.fold_left
       (fun rev_rl r →
-          let (sol1, e) = r in
+          let {sol_ab = sol1; sol_pow = e} = r in
           all_exp sol1 e [r :: rev_rl])
       [] rl
   in
   List.fold_left
     (fun sol_list r →
-       let (sol1, e) = r in
+       let {sol_ab = sol1; sol_pow = e} = r in
        match sol_list with
        | [] → [sort_pair sol1]
        | _ →
@@ -357,7 +359,9 @@ value rec resolve_2sq_for_prime_4k_1_or_2 p =
   else
     let pd = prime_decomp_with_power m in
     let rl =
-      List.map (fun (p, e) → (resolve_2sq_for_prime_4k_1_or_2 p, e)) pd
+      List.map
+        (fun (p, e) →
+           {sol_ab = resolve_2sq_for_prime_4k_1_or_2 p; sol_pow = e}) pd
     in
     let xyl = solutions m rl in
     resolve_2sq_from_list p i m xyl
@@ -373,8 +377,8 @@ value resolve_2sq n =
       let rl =
         List.map
           (fun (p, e) →
-             if p mod 4 = 3 then ((p, 0), e / 2)
-             else (resolve_2sq_for_prime_4k_1_or_2 p, e))
+             if p mod 4 = 3 then {sol_ab = (p, 0); sol_pow = e / 2}
+             else {sol_ab = resolve_2sq_for_prime_4k_1_or_2 p; sol_pow = e})
           pd
       in
       solutions n rl
