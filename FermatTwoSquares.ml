@@ -199,7 +199,11 @@ value rec prime_decomp_aux cnt n d =
     else
       match n mod d with
       | 0 → [d :: prime_decomp_aux c q d]
-      | _ → prime_decomp_aux c n (d + 1)
+      | _ →
+          prime_decomp_aux c n
+            (if d = 2 then 3
+             else if d = 3 then 5
+             else if d mod 6 = 1 then d + 4 else d + 2)
       end
 ;
 
