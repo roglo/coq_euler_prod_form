@@ -323,7 +323,7 @@ value rec all_exp sol1 e rev_rl =
   end
 ;
 
-value solutions n rl =
+value solutions rl =
   let rev_rl =
     List.fold_left
       (fun rev_rl r →
@@ -364,7 +364,7 @@ value rec resolve_2sq_for_prime_4k_1_or_2 p =
         (fun (p, e) →
            {sol_ab = resolve_2sq_for_prime_4k_1_or_2 p; sol_pow = e}) pd
     in
-    let xyl = solutions m rl in
+    let xyl = solutions rl in
     resolve_2sq_from_list p i m xyl
 ;
 
@@ -382,7 +382,7 @@ value resolve_2sq n =
              else {sol_ab = resolve_2sq_for_prime_4k_1_or_2 p; sol_pow = e})
           pd
       in
-      solutions n rl
+      solutions rl
 ;
 
 value resolve_and_print n =

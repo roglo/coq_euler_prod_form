@@ -276,7 +276,7 @@ Definition solutions rl :=
                (λ sl sol2,
                   let (sol1, sol2) := diophante sol1 sol2 in
                   sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
-               [] sol_list
+               sol_list []
            in
            List_uniq (λ s1 s2, fst s1 =? fst s2)
              (bsort compare_sol sl)
@@ -333,17 +333,6 @@ Definition resolve_2sq n :=
       solutions rl.
 
 (* to be completed
-Compute (resolve_2sq 53).
-Compute (prime_decomp_with_power 53).
-Compute (resolve_2sq_for_prime_4k_1_or_2 53).
-...
-Compute (sqrt_opp_1_mod 53).
-Compute (squ_div 30 53 + 1).
-Compute (Nat_pow_mod 30 52 53).
-Compute (resolve_2sq 73).
-Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 0 50)).
-...
-
 Theorem prime_decomp_spec :
   ∀ n pd, n ≠ 0 →
   prime_decomp n = pd ↔ Sorted le pd ∧ Forall prime pd ∧ ∏ (p ∈ pd), p = n.
