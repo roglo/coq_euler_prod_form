@@ -134,6 +134,30 @@ Definition diophante pab pcd :=
   let y2 := ac + bd in
   (sort_pair Nat.leb (x1, y1), sort_pair Nat.leb (x2, y2)).
 
+Definition int_mul_mod a b c := a * b mod c.
+Definition mul_add_div a b c d := (a * b + c) / d.
+Definition mul_sub_div a b c d := (a * b - c) / d.
+
+Fixpoint resolve_2sq_from_list i m xyl :=
+  match xyl with
+  | (x, y) :: xyl' =>
+      if (x + int_mul_mod i y m) mod m =? 0 then
+        (* p=((y-ix)/m)²+((x+iy)/m)² *)
+        let a := mul_sub_div i x y m in
+        let b := mul_add_div i y x m in
+        (a, b)
+      else if (y + int_mul_mod i x m) mod m =? 0 then
+        (* p=((y+ix)/m)²+((x-iy)/m)² *)
+        let a := mul_add_div i x y m in
+        let b := mul_sub_div i y x m in
+        (a, b)
+      else
+        resolve_2sq_from_list i m xyl'
+  | [] =>
+      (0, 0)
+  end.
+
+(*
 Fixpoint resolve_2sq_from_list i m xyl :=
   match xyl with
   | (x, y) :: xyl' =>
@@ -150,6 +174,7 @@ Fixpoint resolve_2sq_from_list i m xyl :=
       else resolve_2sq_from_list i m xyl'
   | [] => None
   end.
+*)
 
 Record sol := { sol_ab : (nat * nat); sol_pow : nat }.
 
@@ -257,7 +282,6 @@ Definition solutions rl :=
        end)
     (List.rev rev_rl) [].
 
-(* to be completed
 Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
   match it with
   | 0 => (0, 0)
@@ -279,7 +303,7 @@ Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
             pd
         in
         let xyl := solutions rl in
-        resolve_2sq_from_list p i m xyl
+        resolve_2sq_from_list i m xyl
   end.
 
 Definition resolve_2sq_for_prime_4k_1_or_2 p :=
@@ -289,22 +313,25 @@ Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)]
   else
     let pd := prime_decomp_with_power n in
-    if List.existsb (λ pk, (fst pk mod 4 =? 3 && snd pk mod 2 =? 1)%bool) pd
+    if List.existsb
+         (λ pk, ((fst pk mod 4 =? 3) && (snd pk mod 2 =? 1))%bool) pd
     then
       []
     else
       let rl :=
         List.map
           (λ pe,
-             let (p, e) := pe in
+             let p := fst pe in
+             let e := snd pe in
              if p mod 4 =? 3 then {| sol_ab := (p, 0); sol_pow := e / 2 |}
              else
                {| sol_ab :=
                    resolve_2sq_for_prime_4k_1_or_2 p; sol_pow := e |})
           pd
       in
-      solutions n rl.
+      solutions rl.
 
+(* to be completed
 Theorem prime_decomp_spec :
   ∀ n pd, n ≠ 0 →
   prime_decomp n = pd ↔ Sorted le pd ∧ Forall prime pd ∧ ∏ (p ∈ pd), p = n.
