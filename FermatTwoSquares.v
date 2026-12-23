@@ -311,7 +311,8 @@ Definition resolve_2sq_for_prime_4k_1_or_2 p :=
   resolve_2sq_for_prime_4k_1_or_2_loop p p.
 
 Definition resolve_2sq n :=
-  if n =? 1 then [(1, 0)]
+  if n =? 0 then [(0, 0)]
+  else if n =? 1 then [(1, 0)]
   else
     let pd := prime_decomp_with_power n in
     if List.existsb
@@ -333,6 +334,48 @@ Definition resolve_2sq n :=
       solutions rl.
 
 (* to be completed
+Theorem Fermat_two_squares_any :
+  ∀ n,
+  (∀ p k, (p, k) ∈ prime_decomp_with_power n → p mod 4 ≠ 3 ∨ Nat.Even k)
+  ↔ ∃ a b, n = a² + b².
+Proof.
+intros.
+split; intros Hn. {
+  remember (resolve_2sq n) as lab eqn:Hlab.
+  symmetry in Hlab.
+  destruct lab as [| ab]. {
+    progress unfold resolve_2sq in Hlab.
+    remember (n =? 0) as nz eqn:Hnz.
+    symmetry in Hnz.
+    destruct nz; [ easy | ].
+    apply Nat.eqb_neq in Hnz.
+    remember (n =? 1) as n1 eqn:Hn1.
+    symmetry in Hn1.
+    destruct n1; [ easy | ].
+    apply Nat.eqb_neq in Hn1.
+    remember (existsb _ _) as x eqn:Hx.
+    symmetry in Hx.
+    destruct x. {
+      clear Hlab.
+      apply existsb_exists in Hx.
+      destruct Hx as (pk & Hpk & Hx).
+      destruct pk as (p, k); cbn - [ "mod" ] in Hx.
+      specialize (Hn _ _ Hpk).
+      apply Bool.andb_true_iff in Hx.
+      destruct Hx as (Hx, Hy).
+      apply Nat.eqb_eq in Hx, Hy.
+      destruct Hn as [Hn| Hn]; [ easy | ].
+      destruct Hn as (m, Hm).
+      subst k.
+      now rewrite Nat.mul_comm, Nat.Div0.mod_mul in Hy.
+    }
+    progress unfold solutions in Hlab.
+...
+
+Theorem Fermat_two_squares :
+  ∀ p, prime p → p mod 4 = 1 → ∃! a b, (p = a² + b²).
+...
+
 Theorem prime_decomp_spec :
   ∀ n pd, n ≠ 0 →
   prime_decomp n = pd ↔ Sorted le pd ∧ Forall prime pd ∧ ∏ (p ∈ pd), p = n.
