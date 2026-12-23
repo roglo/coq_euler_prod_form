@@ -229,8 +229,7 @@ with resolve_2sq_loop_for_prime it p :=
 (* a² / b *)
 Definition squ_div a b := a² / b.
 
-(* to be completed
-Definition solutions n rl :=
+Definition solutions rl :=
   let rev_rl :=
     List.fold_left
       (λ rev_rl r,
@@ -244,20 +243,21 @@ Definition solutions n rl :=
        let sol1 := sol_ab r in
        let e := sol_pow r in
        match sol_list with
-       | [] => [sort_pair sol1]
+       | [] => [sort_pair Nat.leb sol1]
        | _ =>
            let sl :=
              List.fold_left
                (λ sl sol2,
                   let (sol1, sol2) := diophante sol1 sol2 in
-                  sort_pair sol1 :: sort_pair sol2 :: sl)
+                  sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
                [] sol_list
            in
-           List_uniq (λ s1 s2, fst s1 = fst s2)
+           List_uniq (λ s1 s2, fst s1 =? fst s2)
              (bsort compare_sol sl)
        end)
     (List.rev rev_rl) [].
 
+(* to be completed
 Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
   match it with
   | 0 => (0, 0)
@@ -273,12 +273,12 @@ Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
         let rl :=
           List.map
             (λ pe,
-               let (p, e) := pe in
+               let '(p, e) := pe in
                {| sol_ab := resolve_2sq_for_prime_4k_1_or_2_loop it' p;
                   sol_pow := e |})
             pd
         in
-        let xyl := solutions m rl in
+        let xyl := solutions rl in
         resolve_2sq_from_list p i m xyl
   end.
 
