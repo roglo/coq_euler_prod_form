@@ -151,12 +151,15 @@ Fixpoint resolve_2sq_from_list i m xyl :=
   | [] => None
   end.
 
-Fixpoint all_exp {A} (sol1 : A) e r rev_rl :=
+Record sol := { sol_ab : (nat * nat); sol_pow : nat }.
+
+Fixpoint all_exp sol1 e rev_rl :=
   match e with
-  | 0 | 1 => r :: rev_rl
-  | S e' => all_exp sol1 e' r ((sol1, e-1) :: rev_rl)
+  | 0 | 1 => rev_rl
+  | S e' => all_exp sol1 e' ({| sol_ab := sol1; sol_pow := e-1 |} :: rev_rl)
   end.
 
+(*
 Fixpoint resolve_2sq_loop it (n : nat) :=
   match it with
   | 0 => []
@@ -221,10 +224,67 @@ with resolve_2sq_loop_for_prime it p :=
           let xyl := resolve_2sq_loop it' m in
           resolve_2sq_from_list i m xyl
     end.
+*)
 
-Record sol := { sol_ab : (nat * nat); sol_pow : nat }.
+(* a² / b *)
+Definition squ_div a b := a² / b.
 
 (* to be completed
+Definition solutions n rl :=
+  let rev_rl :=
+    List.fold_left
+      (λ rev_rl r,
+         let sol1 := sol_ab r in
+         let e := sol_pow r in
+         all_exp sol1 e (r :: rev_rl))
+      rl []
+  in
+  List.fold_left
+    (λ sol_list r,
+       let sol1 := sol_ab r in
+       let e := sol_pow r in
+       match sol_list with
+       | [] => [sort_pair sol1]
+       | _ =>
+           let sl :=
+             List.fold_left
+               (λ sl sol2,
+                  let (sol1, sol2) := diophante sol1 sol2 in
+                  sort_pair sol1 :: sort_pair sol2 :: sl)
+               [] sol_list
+           in
+           List_uniq (λ s1 s2, fst s1 = fst s2)
+             (bsort compare_sol sl)
+       end)
+    (List.rev rev_rl) [].
+
+Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
+  match it with
+  | 0 => (0, 0)
+  | S it' =>
+      let i := sqrt_opp_1_mod p in
+      (* i²+1 ≡ 0 (mod p) *)
+      (* i²+1 = m * p *)
+      let i := min i (p - i) in
+      let m := squ_div i p + 1 in
+      if m =? 1 then (i, 1)
+      else
+        let pd := prime_decomp_with_power m in
+        let rl :=
+          List.map
+            (λ pe,
+               let (p, e) := pe in
+               {| sol_ab := resolve_2sq_for_prime_4k_1_or_2_loop it' p;
+                  sol_pow := e |})
+            pd
+        in
+        let xyl := solutions m rl in
+        resolve_2sq_from_list p i m xyl
+  end.
+
+Definition resolve_2sq_for_prime_4k_1_or_2 p :=
+  resolve_2sq_for_prime_4k_1_or_2_loop p p.
+
 Definition resolve_2sq n :=
   if n =? 1 then [(1, 0)]
   else
