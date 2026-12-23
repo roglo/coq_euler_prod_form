@@ -222,10 +222,29 @@ with resolve_2sq_loop_for_prime it p :=
           resolve_2sq_from_list i m xyl
     end.
 
-Definition resolve_2sq n :=
-  if n =? 1 then [(1, 0)] else resolve_2sq_loop n n.
+Record sol := { sol_ab : (nat * nat); sol_pow : nat }.
 
 (* to be completed
+Definition resolve_2sq n :=
+  if n =? 1 then [(1, 0)]
+  else
+    let pd := prime_decomp_with_power n in
+    if List.existsb (λ pk, (fst pk mod 4 =? 3 && snd pk mod 2 =? 1)%bool) pd
+    then
+      []
+    else
+      let rl :=
+        List.map
+          (λ pe,
+             let (p, e) := pe in
+             if p mod 4 =? 3 then {| sol_ab := (p, 0); sol_pow := e / 2 |}
+             else
+               {| sol_ab :=
+                   resolve_2sq_for_prime_4k_1_or_2 p; sol_pow := e |})
+          pd
+      in
+      solutions n rl.
+
 Theorem prime_decomp_spec :
   ∀ n pd, n ≠ 0 →
   prime_decomp n = pd ↔ Sorted le pd ∧ Forall prime pd ∧ ∏ (p ∈ pd), p = n.
