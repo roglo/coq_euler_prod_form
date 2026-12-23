@@ -332,6 +332,7 @@ Definition resolve_2sq n :=
       in
       solutions rl.
 
+(* to be completed
 Compute (resolve_2sq 53).
 Compute (prime_decomp_with_power 53).
 Compute (resolve_2sq_for_prime_4k_1_or_2 53).
@@ -343,7 +344,6 @@ Compute (resolve_2sq 73).
 Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 0 50)).
 ...
 
-(* to be completed
 Theorem prime_decomp_spec :
   ∀ n pd, n ≠ 0 →
   prime_decomp n = pd ↔ Sorted le pd ∧ Forall prime pd ∧ ∏ (p ∈ pd), p = n.
