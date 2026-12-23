@@ -40,7 +40,8 @@ Theorem fold_list_regroup {A} (eq : A → A → bool) :
     (λ (a : A) (lb : list (A * nat)),
        match lb with
        | [] => [(a, 1)]
-       | (b, k) :: lb' => if eq a b then (b, S k) :: lb' else (a, 1) :: (b, k) :: lb'
+       | (b, k) :: lb' =>
+           if eq a b then (b, S k) :: lb' else (a, 1) :: (b, k) :: lb'
        end)
     [] la =
   List_regroup eq la.
@@ -154,7 +155,7 @@ Fixpoint resolve_2sq_from_list i m xyl :=
       else
         resolve_2sq_from_list i m xyl'
   | [] =>
-      (0, 0)
+      (13, 13)
   end.
 
 (*
@@ -330,6 +331,17 @@ Definition resolve_2sq n :=
           pd
       in
       solutions rl.
+
+Compute (resolve_2sq 53).
+Compute (prime_decomp_with_power 53).
+Compute (resolve_2sq_for_prime_4k_1_or_2 53).
+...
+Compute (sqrt_opp_1_mod 53).
+Compute (squ_div 30 53 + 1).
+Compute (Nat_pow_mod 30 52 53).
+Compute (resolve_2sq 73).
+Compute (List.map (λ n, (n, resolve_2sq n)) (List.seq 0 50)).
+...
 
 (* to be completed
 Theorem prime_decomp_spec :
