@@ -324,7 +324,10 @@ value rec all_exp sol1 e rev_rl =
 ;
 
 value solutions n rl =
+(**)
 let _ = Printf.eprintf "solutions %d: %s\n%!" n (string_of_list (fun r → Printf.sprintf "{sol_ab = (%d,%d); sol_pow = %d}" (fst r.sol_ab) (snd r.sol_ab) r.sol_pow) rl) in
+(**)
+(**)
   let rev_rl =
     List.fold_left
       (fun rev_rl r →
@@ -332,6 +335,9 @@ let _ = Printf.eprintf "solutions %d: %s\n%!" n (string_of_list (fun r → Print
           all_exp sol1 e [r :: rev_rl])
       [] rl
   in
+(*
+let rev_rl = List.rev rl in
+*)
   List.fold_left
     (fun sol_list r →
        let {sol_ab = sol1; sol_pow = e} = r in
@@ -341,12 +347,27 @@ let _ = Printf.eprintf "solutions %d: %s\n%!" n (string_of_list (fun r → Print
            let sl =
              List.fold_left
                (fun sl sol2 →
+(**)
+let _ = Printf.eprintf "diophante (%d,%d) (%d,%d)" (fst sol1) (snd sol1) (fst sol2) (snd sol2) in
+(**)
                   let (sol1, sol2) = diophante sol1 sol2 in
+(**)
+let _ = Printf.eprintf " = (%d,%d) (%d,%d)\n%!" (fst sol1) (snd sol1) (fst sol2) (snd sol2) in
+(**)
                   [sort_pair sol1; sort_pair sol2 :: sl])
                [] sol_list
            in
+(**)
+let _ = Printf.eprintf "all diophantes: %s\n%!" (string_of_list (fun (x, y) → Printf.sprintf "(%d,%d)" x y) sl) in
+(**)
+let r =
            list_uniq (fun s1 s2 → fst s1 = fst s2)
              (bsort compare_sol sl)
+in
+(**)
+let _ = Printf.eprintf "all diophantes: %s\n%!" (string_of_list (fun (x, y) → Printf.sprintf "(%d,%d)" x y) r) in
+(**)
+r
        end)
     [] (List.rev rev_rl)
 ;
@@ -366,7 +387,9 @@ value rec resolve_2sq_for_prime_4k_1_or_2 p =
            {sol_ab = resolve_2sq_for_prime_4k_1_or_2 p; sol_pow = e}) pd
     in
     let xyl = solutions m rl in
+(**)
 let _ = Printf.eprintf "resolve_2sq_from_list %d: %s\n%!" p (string_of_list (fun r → Printf.sprintf "(%d,%d)" (fst r) (snd r)) xyl) in
+(**)
     resolve_2sq_from_list p i m xyl
 ;
 
@@ -374,9 +397,9 @@ value resolve_2sq n =
   if n = 1 then [(1, 0)]
   else
     let pd = prime_decomp_with_power n in
-(*
-let _ = Printf.eprintf "%d=%s\n%!" n (string_of_list_sep (fun (p, e) → string_of_int p ^ if e = 1 then "" else "^" ^ string_of_int e) "" "*" pd) in
-*)
+(**)
+let _ = Printf.eprintf "%d=%s\n%!" n (string_of_list_sep (fun (p, e) → string_of_int p ^ if e = 1 then "" else if e = 2 then "²" else if e = 3 then "³" else "^" ^ string_of_int e) "" "*" pd) in
+(**)
     if List.exists (fun (p, k) → p mod 4 = 3 && k mod 2 = 1) pd then
       []
     else
