@@ -1925,6 +1925,7 @@ destruct (Nat.eq_dec n (S b)) as [H2| H2]; [ now rewrite H2 | ].
 apply H; flia Hn H2.
 Qed.
 
+(*
 Fixpoint merge {A} (le : A → A → bool) l1 l2 :=
   let fix merge_aux l2 :=
   match l1, l2 with
@@ -1956,3 +1957,16 @@ Fixpoint iter_merge {A} (le : A → A → bool) stack l :=
   end.
 
 Definition bsort {A} (le : A → A → bool) := iter_merge le [].
+*)
+
+Fixpoint isort_insert {A} (rel : A → A → bool) a lsorted :=
+  match lsorted with
+  | [] => [a]
+  | b :: l => if rel a b then a :: lsorted else b :: isort_insert rel a l
+  end.
+
+Fixpoint isort {A} (rel : A → A → bool) l :=
+  match l with
+  | [] => []
+  | a :: l' => isort_insert rel a (isort rel l')
+  end.

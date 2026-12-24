@@ -313,14 +313,39 @@ cbn in Hla.
 Theorem iter_merge_nil_iff :
   ∀ A (le : A → A → bool) la lb,
   iter_merge le la lb = [] ↔
-  List.Forall (λ a, a = None ∨ a = Some []) la ∧ lb = [].
+  List.Forall (λ a, a = None ∨ a = Some []) la.
 Proof.
 intros.
 split; intros Hla; cycle 1. {
-  destruct Hla as (Hla, Hlb); subst lb.
+  revert la Hla.
+  induction lb as [| b]; intros. {
+    cbn.
+    now apply (merge_stack_nil_iff _ le).
+  }
   cbn.
-  now  apply merge_stack_nil_iff.
+  apply IHlb.
+  specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
+  cbn in H1.
+  clear Hla.
+  apply List.Forall_forall.
+  intros lc Hlc.
+  apply H1.
+Search merge_list_to_stack.
+...
+
+Print iter_merge.
+...
+...
+  apply (merge_stack_nil_iff _ le) in Hla.
+  induction la as [a| ]. {
+    destruct lb as [| b]; [ easy | ].
+    cbn.
+    cbn in Hla.
+...
+ in Hla.  apply merge_stack_nil_iff.
 }
+Print iter_merge.
+...
 revert la Hla.
 induction lb as [| b]; intros. {
   split; [ | easy ].
