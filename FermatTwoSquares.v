@@ -331,10 +331,21 @@ cbn in Hla.
 exfalso.
 apply IHlb in Hla.
 destruct Hla as (Hla, Hlb); subst lb.
-...
-  specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
-  clear Hla; rename H1 into Hla; cbn in Hla.
-  induction la as [| a]; [ easy | exfalso ].
+Print merge_list_to_stack.
+specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
+clear Hla; rename H1 into Hla; cbn in Hla.
+induction la as [| a]. {
+  cbn in Hla.
+  specialize (Hla (Some [b]) (or_introl eq_refl)).
+  now destruct Hla.
+}
+cbn in Hla.
+destruct a as [lc| ]. {
+apply IHla.
+intros c Hc.
+apply Hla.
+cbn.
+Print merge_list_to_stack.
 ...
 destruct a as [lb| ]. {
   specialize (Hla (Some lb) (or_introl eq_refl)).
