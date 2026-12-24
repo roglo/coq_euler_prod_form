@@ -303,7 +303,7 @@ now right.
 Qed.
 *)
 
-(* to be completed
+(*
 Theorem bsort_nil_iff :
   ∀ A (le : A → A → bool) la,
   bsort le la = [] ↔ la = [].
@@ -402,7 +402,9 @@ Print iter_merge.
 destruct (fold_right _ _ _) as [| b]; [ easy | ].
 now destruct (eq a b).
 Qed.
+*)
 
+(* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
   (∀ p k, (p, k) ∈ prime_decomp_with_power n → p mod 4 ≠ 3 ∨ Nat.Even k)
