@@ -183,7 +183,7 @@ Definition merge_solution sol_list r :=
   end.
 
 Definition solutions rl :=
-  List.fold_left merge_solution (List.rev (all_all_exp rl)) [].
+  List.fold_left merge_solution (all_all_exp rl) [].
 
 Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
   match it with
@@ -231,7 +231,107 @@ Definition resolve_2sq n :=
       let rl := List.map resolve_2sq_for_prime_4k_1_or_2_with_pow pd in
       solutions rl.
 
+Theorem List_uniq_nil_iff :
+  ∀ A (eq : A → A → bool) la,
+  List_uniq eq la = [] ↔ la = [].
+Proof.
+intros.
+split; intros Hla; [ | now subst la ].
+destruct la as [| a]; [ easy | exfalso ].
+cbn in Hla.
+destruct (fold_right _ _ _) as [| b]; [ easy | ].
+now destruct (eq a b).
+Qed.
+
+Theorem merge_nil_iff :
+  ∀ A (le : A → A → bool) la lb,
+  merge le la lb = [] ↔ la = [] ∧ lb = [].
+Proof.
+intros.
+split; intros Hla; [ | now destruct Hla; subst ].
+revert lb Hla.
+induction la as [| a]; intros. {
+  split; [ easy | ].
+  now destruct lb.
+}
+exfalso.
+destruct lb as [| b]; [ easy | ].
+cbn in Hla.
+now destruct (le a b).
+Qed.
+
 (* to be completed
+Theorem merge_stack_nil_iff :
+  ∀ A (le : A → A → bool) la,
+  merge_stack le la = [] ↔ List.Forall (λ a, a = None) la.
+Proof.
+intros.
+split; intros Hla. {
+  apply List.Forall_forall.
+  intros a Ha.
+  induction la as [| b]; [ easy | ].
+  cbn in Hla.
+  destruct b as [lc| ]. {
+...
+induction la as [| a]; [ easy | exfalso  ].
+cbn in Hla.
+destruct a as [lb| ]. {
+  apply merge_nil_iff in Hla.
+  destruct Hla as (H1, Hla); subst lb.
+Print merge_stack.
+...
+  split; [ easy | ].
+  now destruct lb.
+}
+exfalso.
+destruct lb as [| b]; [ easy | ].
+cbn in Hla.
+now destruct (le a b).
+Qed.
+
+Theorem bsort_nil_iff :
+  ∀ A (le : A → A → bool) la,
+  bsort le la = [] ↔ la = [].
+Proof.
+intros.
+split; intros Hla; [ | now subst la ].
+destruct la as [| a]; [ easy | exfalso ].
+cbn in Hla.
+Theorem iter_merge_nil_iff :
+  ∀ A (le : A → A → bool) la lb,
+  iter_merge le la lb = [] ↔ la = [] ∧ lb = [].
+Proof.
+intros.
+split; intros Hla; [ | now  destruct Hla; subst ].
+revert la Hla.
+induction lb as [| b]; intros. {
+  split; [ | easy ].
+  cbn in Hla.
+...
+  induction la as [| a]; [ easy | exfalso ].
+  cbn in Hla.
+  destruct a as [lb| ]. {
+    apply merge_nil_iff in Hla.
+    destruct Hla as (H1, Hla); subst lb.
+Print merge_stack.
+...
+revert lb Hla.
+induction la as [| a]; intros. {
+  split; [ easy | ].
+  induction lb as [| b]; [ easy | exfalso ].
+  cbn in Hla, IHlb.
+Print iter_merge.
+....
+
+destruct la as [| b]; [ easy | ].
+cbn in Hla.
+destruct (le a b). {
+Print iter_merge.
+...
+destruct (fold_right _ _ _) as [| b]; [ easy | ].
+now destruct (eq a b).
+Qed.
+
 Theorem Fermat_two_squares_any :
   ∀ n,
   (∀ p k, (p, k) ∈ prime_decomp_with_power n → p mod 4 ≠ 3 ∨ Nat.Even k)
@@ -273,9 +373,23 @@ Theorem solutions_nil_iff : ∀ rl, solutions rl = [] ↔ rl = [].
 Proof.
 intros.
 progress unfold solutions.
+Theorem fold_left_merge_solutions_nil_iff :
+  ∀ rl sl, fold_left merge_solution rl sl = [] ↔ rl = [] ∧ sl = [].
+Proof.
+intros.
+split; intros Hrl; [ | now destruct Hrl; subst ].
+revert sl Hrl.
+induction rl as [| r]; intros; [ easy | exfalso ].
+cbn in Hrl.
+apply IHrl in Hrl.
+destruct Hrl as (H1, Hrl); subst rl.
+progress unfold merge_solution in Hrl.
+destruct sl as [| s]; [ easy | ].
+apply List_uniq_nil_iff in Hrl.
+
+...
 split; intros Hrl; [ | now subst rl ].
 destruct rl as [| r]; [ easy | exfalso ].
-Print all_all_exp.
 cbn in Hrl.
 Print all_exp.
 ...
