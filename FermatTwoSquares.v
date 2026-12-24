@@ -179,7 +179,7 @@ Definition merge_solution sol_list r :=
           sol_list []
       in
       List_uniq (λ s1 s2, fst s1 =? fst s2)
-        (bsort compare_sol sl)
+        (isort compare_sol sl)
   end.
 
 Definition solutions rl :=
@@ -243,6 +243,7 @@ destruct (fold_right _ _ _) as [| b]; [ easy | ].
 now destruct (eq a b).
 Qed.
 
+(*
 Theorem merge_nil_iff :
   ∀ A (le : A → A → bool) la lb,
   merge le la lb = [] ↔ la = [] ∧ lb = [].
@@ -300,6 +301,7 @@ intros a Ha.
 apply Hla.
 now right.
 Qed.
+*)
 
 (* to be completed
 Theorem bsort_nil_iff :
