@@ -165,25 +165,25 @@ Definition all_all_exp rl :=
        all_exp sol1 e (r :: rev_rl))
     rl [].
 
+Definition merge_solution sol_list r :=
+  let sol1 := sol_ab r in
+  let e := sol_pow r in
+  match sol_list with
+  | [] => [sort_pair Nat.leb sol1]
+  | _ =>
+      let sl :=
+        List.fold_left
+          (λ sl sol2,
+             let (sol1, sol2) := diophante sol1 sol2 in
+             sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
+          sol_list []
+      in
+      List_uniq (λ s1 s2, fst s1 =? fst s2)
+        (bsort compare_sol sl)
+  end.
+
 Definition solutions rl :=
-  List.fold_left
-    (λ sol_list r,
-       let sol1 := sol_ab r in
-       let e := sol_pow r in
-       match sol_list with
-       | [] => [sort_pair Nat.leb sol1]
-       | _ =>
-           let sl :=
-             List.fold_left
-               (λ sl sol2,
-                  let (sol1, sol2) := diophante sol1 sol2 in
-                  sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
-               sol_list []
-           in
-           List_uniq (λ s1 s2, fst s1 =? fst s2)
-             (bsort compare_sol sl)
-       end)
-    (List.rev (all_all_exp rl)) [].
+  List.fold_left merge_solution (List.rev (all_all_exp rl)) [].
 
 Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
   match it with
@@ -268,10 +268,20 @@ split; intros Hn. {
       now rewrite Nat.mul_comm, Nat.Div0.mod_mul in Hy.
     }
     clear Hx.
+Print solutions.
+Theorem solutions_nil_iff : ∀ rl, solutions rl = [] ↔ rl = [].
+Proof.
+intros.
+progress unfold solutions.
+split; intros Hrl; [ | now subst rl ].
+destruct rl as [| r]; [ easy | exfalso ].
+Print all_all_exp.
+cbn in Hrl.
+Print all_exp.
+...
     remember (map _ _) as la eqn:Hla.
     symmetry in Hla.
-    progress unfold solutions in Hlab.
-    destruct la as [| sol1]. {
+    induction la as [| sol1]. {
       clear Hlab.
       apply List.map_eq_nil in Hla.
       progress unfold prime_decomp_with_power in Hla.
@@ -279,6 +289,7 @@ split; intros Hn. {
       apply prime_decomp_nil_iff in Hla.
       now destruct Hla.
     }
+Print solutions.
     cbn in Hlab.
 ...
 
