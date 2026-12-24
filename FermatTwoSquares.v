@@ -260,10 +260,9 @@ cbn in Hla.
 now destruct (le a b).
 Qed.
 
-(* to be completed
 Theorem merge_stack_nil_iff :
   ∀ A (le : A → A → bool) la,
-  merge_stack le la = [] ↔ List.Forall (λ a, a = None) la.
+  merge_stack le la = [] ↔ List.Forall (λ a, a = None ∨ a = Some []) la.
 Proof.
 intros.
 split; intros Hla. {
@@ -271,24 +270,38 @@ split; intros Hla. {
   intros a Ha.
   induction la as [| b]; [ easy | ].
   cbn in Hla.
-  destruct b as [lc| ]. {
-...
-induction la as [| a]; [ easy | exfalso  ].
-cbn in Hla.
-destruct a as [lb| ]. {
-  apply merge_nil_iff in Hla.
-  destruct Hla as (H1, Hla); subst lb.
-Print merge_stack.
-...
-  split; [ easy | ].
-  now destruct lb.
+  destruct Ha as [Ha| Ha]. {
+    subst b.
+    destruct a as [lc| ]; [ | now left ].
+    apply merge_nil_iff in Hla.
+    now right; f_equal.
+  }
+  apply IHla; [ | easy ].
+  destruct b; [ | easy ].
+  now apply merge_nil_iff in Hla.
 }
-exfalso.
-destruct lb as [| b]; [ easy | ].
-cbn in Hla.
-now destruct (le a b).
+specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
+clear Hla; rename H1 into Hla; cbn in Hla.
+induction la as [| a]; [ easy | cbn ].
+destruct a as [lb| ]. {
+  apply merge_nil_iff.
+  split. {
+    specialize (Hla (Some lb) (or_introl eq_refl)).
+    destruct Hla as [Hla| Hla]; [ easy | ].
+    now injection Hla.
+  }
+  apply IHla.
+  intros a Ha.
+  apply Hla.
+  now right.
+}
+apply IHla.
+intros a Ha.
+apply Hla.
+now right.
 Qed.
 
+(* to be completed
 Theorem bsort_nil_iff :
   ∀ A (le : A → A → bool) la,
   bsort le la = [] ↔ la = [].
@@ -299,15 +312,35 @@ destruct la as [| a]; [ easy | exfalso ].
 cbn in Hla.
 Theorem iter_merge_nil_iff :
   ∀ A (le : A → A → bool) la lb,
-  iter_merge le la lb = [] ↔ la = [] ∧ lb = [].
+  iter_merge le la lb = [] ↔
+  List.Forall (λ a, a = None ∨ a = Some []) la ∧ lb = [].
 Proof.
 intros.
-split; intros Hla; [ | now  destruct Hla; subst ].
+split; intros Hla; cycle 1. {
+  destruct Hla as (Hla, Hlb); subst lb.
+  cbn.
+  now  apply merge_stack_nil_iff.
+}
 revert la Hla.
 induction lb as [| b]; intros. {
   split; [ | easy ].
   cbn in Hla.
+  now apply merge_stack_nil_iff in Hla.
+}
+cbn in Hla.
+exfalso.
+apply IHlb in Hla.
+destruct Hla as (Hla, Hlb); subst lb.
 ...
+  specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
+  clear Hla; rename H1 into Hla; cbn in Hla.
+  induction la as [| a]; [ easy | exfalso ].
+...
+destruct a as [lb| ]. {
+  specialize (Hla (Some lb) (or_introl eq_refl)).
+    destruct Hla as [Hla| Hla]; [ easy | ].
+    now injection Hla.
+.spe..
   induction la as [| a]; [ easy | exfalso ].
   cbn in Hla.
   destruct a as [lb| ]. {
