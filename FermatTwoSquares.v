@@ -1,5 +1,5 @@
 Set Nested Proofs Allowed.
-From Stdlib Require Import Utf8 Arith(* Init.Nat*) SetoidList.
+From Stdlib Require Import Utf8 Arith SetoidList.
 Import List.ListNotations.
 
 Require Import RingLike.Core.
@@ -98,21 +98,9 @@ Fixpoint primitive_root_mod_loop it p g :=
 
 Definition primitive_root_mod p := primitive_root_mod_loop p p 2.
 
-(*
-Compute (
-  List.map (λ n, (n, primitive_root_mod n))
-    (List.filter is_prime (List.seq 1 100))).
-*)
-
 Definition sqrt_opp_1_mod p :=
   let g := primitive_root_mod p in
   Nat_pow_mod g ((p - 1) / 4) p.
-
-(*
-Compute (
-  List.map (λ n, let i := sqrt_opp_1_mod n in (n, i, Nat_pow_mod i 2 n))
-    (List.filter (λ n, (is_prime n && (n mod 4 =? 1))%bool) (List.seq 1 100))).
-*)
 
 Definition Nat_diff a b := if a <? b then b - a else a - b.
 
@@ -134,6 +122,9 @@ Definition diophante pab pcd :=
   let x2 := Nat_diff ad bc in
   let y2 := ac + bd in
   (sort_pair Nat.leb (x1, y1), sort_pair Nat.leb (x2, y2)).
+
+(* a² / b *)
+Definition squ_div a b := a² / b.
 
 Definition int_mul_mod a b c := a * b mod c.
 Definition mul_add_div a b c d := (a * b + c) / d.
@@ -158,25 +149,6 @@ Fixpoint resolve_2sq_from_list i m xyl :=
       (13, 13)
   end.
 
-(*
-Fixpoint resolve_2sq_from_list i m xyl :=
-  match xyl with
-  | (x, y) :: xyl' =>
-      if (x + i * y) mod m =? 0 then
-        (* p=((y-ix)/m)²+((x+iy)/m)² *)
-        let a := Nat_diff y (i * x) / m in
-        let b := (x + i * y) / m in
-        Some (a, b)
-      else if (y + i * x) mod m =? 0 then
-        (* p=((y+ix)/m)²+((x-iy)/m)² *)
-        let a := (y + i * x) / m in
-        let b := Nat_diff x (i * y) / m in
-        Some (a, b)
-      else resolve_2sq_from_list i m xyl'
-  | [] => None
-  end.
-*)
-
 Record sol := { sol_ab : (nat * nat); sol_pow : nat }.
 
 Fixpoint all_exp sol1 e rev_rl :=
@@ -185,85 +157,15 @@ Fixpoint all_exp sol1 e rev_rl :=
   | S e' => all_exp sol1 e' ({| sol_ab := sol1; sol_pow := e-1 |} :: rev_rl)
   end.
 
-(*
-Fixpoint resolve_2sq_loop it (n : nat) :=
-  match it with
-  | 0 => []
-  | S it' =>
-      let pd := prime_decomp_with_power n in
-      if List.existsb
-           (λ pk, ((fst pk mod 4 =? 3) && Nat.odd (snd pk))%bool) pd
-      then
-        []
-      else
-        let rl :=
-          List.fold_left
-            (λ rev_rl pk,
-               let '(p, e) := pk in
-               if ((p mod 4 =? 3) && Nat.even e)%bool then
-                 ((p, 0), e / 2) :: rev_rl
-               else
-                 match resolve_2sq_loop_for_prime it' p with
-                 | Some sol => (sol, e) :: rev_rl
-                 | None => []
-                 end)
-            pd []
-        in
-        let rev_rl :=
-          List.fold_left
-            (λ rev_rl r,
-                let '(sol1, e) := r in
-                all_exp sol1 e r rev_rl)
-            rl []
-        in
-        List.fold_left
-          (λ sol_list r,
-             let '(sol1, e) := r in
-             match sol_list with
-             | [] => [sort_pair Nat.leb sol1]
-             | _ =>
-                 let sl :=
-                   List.fold_left
-                     (λ sl sol2,
-                        let '(sol1, sol2) := diophante sol1 sol2 in
-                        sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
-                     sol_list []
-                 in
-                 List_uniq (λ s1 s2, fst s1 =? fst s2)
-                   (bsort compare_sol sl)
-             end)
-          (List.rev rev_rl) []
-  end
-with resolve_2sq_loop_for_prime it p :=
-  if p =? 2 then Some (1, 1)
-  else if p mod 4 =? 3 then None
-  else
-    match it with
-    | 0 => None
-    | S it' =>
-        let i := sqrt_opp_1_mod p in
-        (* i²+1 ≡ 0 (mod p) *)
-        (* i²+1 = m * p *)
-        let m := (i² + 1) / p in
-        if m =? 1 then Some (i, 1)
-        else
-          let xyl := resolve_2sq_loop it' m in
-          resolve_2sq_from_list i m xyl
-    end.
-*)
-
-(* a² / b *)
-Definition squ_div a b := a² / b.
+Definition all_all_exp rl :=
+  List.fold_left
+    (λ rev_rl r,
+       let sol1 := sol_ab r in
+       let e := sol_pow r in
+       all_exp sol1 e (r :: rev_rl))
+    rl [].
 
 Definition solutions rl :=
-  let rev_rl :=
-    List.fold_left
-      (λ rev_rl r,
-         let sol1 := sol_ab r in
-         let e := sol_pow r in
-         all_exp sol1 e (r :: rev_rl))
-      rl []
-  in
   List.fold_left
     (λ sol_list r,
        let sol1 := sol_ab r in
@@ -281,7 +183,7 @@ Definition solutions rl :=
            List_uniq (λ s1 s2, fst s1 =? fst s2)
              (bsort compare_sol sl)
        end)
-    (List.rev rev_rl) [].
+    (List.rev (all_all_exp rl)) [].
 
 Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
   match it with
@@ -310,6 +212,12 @@ Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
 Definition resolve_2sq_for_prime_4k_1_or_2 p :=
   resolve_2sq_for_prime_4k_1_or_2_loop p p.
 
+Definition resolve_2sq_for_prime_4k_1_or_2_with_pow pe :=
+  let p := fst pe in
+  let e := snd pe in
+  if p mod 4 =? 3 then {| sol_ab := (p, 0); sol_pow := e / 2 |}
+  else {| sol_ab := resolve_2sq_for_prime_4k_1_or_2 p; sol_pow := e |}.
+
 Definition resolve_2sq n :=
   if n =? 0 then [(0, 0)]
   else if n =? 1 then [(1, 0)]
@@ -320,17 +228,7 @@ Definition resolve_2sq n :=
     then
       []
     else
-      let rl :=
-        List.map
-          (λ pe,
-             let p := fst pe in
-             let e := snd pe in
-             if p mod 4 =? 3 then {| sol_ab := (p, 0); sol_pow := e / 2 |}
-             else
-               {| sol_ab :=
-                   resolve_2sq_for_prime_4k_1_or_2 p; sol_pow := e |})
-          pd
-      in
+      let rl := List.map resolve_2sq_for_prime_4k_1_or_2_with_pow pd in
       solutions rl.
 
 (* to be completed
@@ -370,8 +268,18 @@ split; intros Hn. {
       now rewrite Nat.mul_comm, Nat.Div0.mod_mul in Hy.
     }
     clear Hx.
-...
+    remember (map _ _) as la eqn:Hla.
+    symmetry in Hla.
     progress unfold solutions in Hlab.
+    destruct la as [| sol1]. {
+      clear Hlab.
+      apply List.map_eq_nil in Hla.
+      progress unfold prime_decomp_with_power in Hla.
+      apply list_regroup_nil_iff in Hla.
+      apply prime_decomp_nil_iff in Hla.
+      now destruct Hla.
+    }
+    cbn in Hlab.
 ...
 
 Theorem Fermat_two_squares :
