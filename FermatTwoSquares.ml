@@ -347,7 +347,7 @@ value solutions rl =
            list_uniq (fun s1 s2 → fst s1 = fst s2)
              (bsort compare_sol sl)
        end)
-    [] (List.rev rev_rl)
+    [] rev_rl
 ;
 
 value rec resolve_2sq_for_prime_4k_1_or_2 p =
