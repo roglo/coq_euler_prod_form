@@ -9,27 +9,6 @@ Require Import RingLike.Nat_algebra.
 
 Require Import Misc Primes.
 
-Theorem List_existsb_not_exists :
-  ∀ A (f : A → bool) (l : list A),
-  existsb f l = false ↔ ∀ x : A, x ∈ l → f x = false.
-Proof.
-intros.
-split; intros Hf. {
-  intros x Hx.
-  apply Bool.not_true_iff_false in Hf.
-  apply Bool.not_true_iff_false.
-  intros H; apply Hf; clear Hf.
-  apply existsb_exists.
-  now exists x.
-}
-apply Bool.not_true_iff_false.
-intros H.
-apply existsb_exists in H.
-destruct H as (x & Hxl & Hx).
-apply Bool.not_false_iff_true in Hx.
-now apply Hx, Hf.
-Qed.
-
 Definition List_uniq {A} (eq : A → A → bool) (la : list A) :=
   List.fold_right
     (λ a lb,
