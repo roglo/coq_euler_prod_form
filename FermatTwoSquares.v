@@ -362,6 +362,24 @@ apply Bool.not_false_iff_true in Hx.
 now apply Hx, Hf.
 Qed.
 
+Theorem Nat_pow_mod_pow_mod :
+  ∀ a b c, Nat_pow_mod a b c = a ^ b mod c.
+Proof.
+intros.
+progress unfold Nat_pow_mod.
+revert a c.
+induction b; intros; [ easy | ].
+cbn.
+rewrite <- Nat.Div0.mul_mod_idemp_l; symmetry.
+rewrite <- Nat.Div0.mul_mod_idemp_l; symmetry.
+rewrite <- Nat.Div0.mul_mod_idemp_r; symmetry.
+rewrite <- Nat.Div0.mul_mod_idemp_r; symmetry.
+f_equal.
+f_equal.
+rewrite IHb.
+now rewrite Nat.Div0.mod_mod.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -498,10 +516,7 @@ Proof.
 intros.
 progress unfold sqrt_opp_1_mod.
 remember (primitive_root_mod p) as r eqn:Hr.
-Theorem Nat_pow_mod_pow_mod :
-  ∀ a b c, Nat_pow_mod a b c = a ^ b mod c.
-Proof.
-intros.
+rewrite Nat_pow_mod_pow_mod.
 ... ...
 ... ...
 apply resolve_2sq_for_prime_4k_1_or_2_with_pow_eq in Hx.
