@@ -1,6 +1,7 @@
 Set Nested Proofs Allowed.
 From Stdlib Require Import Utf8 Arith SetoidList.
 Import List.ListNotations.
+Import Init.Nat.
 
 Require Import RingLike.Core.
 Require Import RingLike.IterMul.
@@ -189,9 +190,9 @@ Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
       let i := sqrt_opp_1_mod p in
       (* i²+1 ≡ 0 (mod p) *)
       (* i²+1 = m * p *)
-      let i := min i (p - i) in
-      let m := squ_div i p + 1 in
-      if m =? 1 then (i, 1)
+      let j := min i (p - i) in
+      let m := squ_div j p + 1 in
+      if m =? 1 then (j, 1)
       else
         let pd := prime_decomp_with_power m in
         let rl :=
@@ -203,7 +204,7 @@ Fixpoint resolve_2sq_for_prime_4k_1_or_2_loop it p :=
             pd
         in
         let xyl := solutions rl in
-        resolve_2sq_from_list i m xyl
+        resolve_2sq_from_list j m xyl
   end.
 
 Definition resolve_2sq_for_prime_4k_1_or_2 p :=
@@ -215,15 +216,15 @@ Definition resolve_2sq_for_prime_4k_1_or_2_with_pow pe :=
   if p mod 4 =? 3 then {| sol_ab := (p, 0); sol_pow := e / 2 |}
   else {| sol_ab := resolve_2sq_for_prime_4k_1_or_2 p; sol_pow := e |}.
 
+Definition has_3_mod_4_at_odd_power pd :=
+  existsb (λ pk, ((fst pk mod 4 =? 3) && (snd pk mod 2 =? 1))%bool) pd.
+
 Definition resolve_2sq n :=
   if n =? 0 then [(0, 0)]
   else if n =? 1 then [(1, 0)]
   else
     let pd := prime_decomp_with_power n in
-    if List.existsb
-         (λ pk, ((fst pk mod 4 =? 3) && (snd pk mod 2 =? 1))%bool) pd
-    then
-      []
+    if has_3_mod_4_at_odd_power pd then []
     else
       let rl := List.map resolve_2sq_for_prime_4k_1_or_2_with_pow pd in
       solutions rl.
@@ -340,6 +341,27 @@ intros * H1.
 now apply all_exp_nil_iff in H1.
 Qed.
 
+Theorem List_existsb_not_exists :
+  ∀ A (f : A → bool) (l : list A),
+  existsb f l = false ↔ ∀ x : A, x ∈ l → f x = false.
+Proof.
+intros.
+split; intros Hf. {
+  intros x Hx.
+  apply Bool.not_true_iff_false in Hf.
+  apply Bool.not_true_iff_false.
+  intros H; apply Hf; clear Hf.
+  apply existsb_exists.
+  now exists x.
+}
+apply Bool.not_true_iff_false.
+intros H.
+apply existsb_exists in H.
+destruct H as (x & Hxl & Hx).
+apply Bool.not_false_iff_true in Hx.
+now apply Hx, Hf.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -360,7 +382,7 @@ split; intros Hn. {
     symmetry in Hn1.
     destruct n1; [ easy | ].
     apply Nat.eqb_neq in Hn1.
-    remember (existsb _ _) as x eqn:Hx.
+    remember (has_3_mod_4_at_odd_power _) as x eqn:Hx.
     symmetry in Hx.
     destruct x. {
       clear Hlab.
@@ -374,6 +396,7 @@ split; intros Hn. {
       destruct Hn as [Hn| Hn]; [ easy | ].
       destruct Hn as (m, Hm).
       subst k.
+      cbn - [ "*" "mod" ] in Hy.
       now rewrite Nat.mul_comm, Nat.Div0.mod_mul in Hy.
     }
     clear Hx.
@@ -390,6 +413,98 @@ Theorem resolve_2sq_spec :
   ∀ n a b, (a, b) ∈ resolve_2sq n → n = a² + b².
 Proof.
 intros * Hab.
+progress unfold resolve_2sq in Hab.
+remember (n =? 0) as nz eqn:Hnz; symmetry in Hnz.
+destruct nz. {
+  apply Nat.eqb_eq in Hnz; subst n.
+  destruct Hab as [Hab| Hab]; [ | easy ].
+  now injection Hab; clear Hab; intros; subst.
+}
+apply Nat.eqb_neq in Hnz.
+remember (n =? 1) as n1 eqn:Hn1; symmetry in Hn1.
+destruct n1. {
+  apply Nat.eqb_eq in Hn1; subst n.
+  destruct Hab as [Hab| Hab]; [ | easy ].
+  now injection Hab; clear Hab; intros; subst.
+}
+apply Nat.eqb_neq in Hn1.
+(* à décommenter quand je suis prêt
+induction n as (n, IHn) using lt_wf_rec.
+*)
+remember (has_3_mod_4_at_odd_power _) as x eqn:Hx; symmetry in Hx.
+destruct x; [ easy | ].
+specialize (proj1 (List_existsb_not_exists _ _ _) Hx) as H1.
+cbn - [ "mod" ] in H1; clear Hx.
+remember (prime_decomp_with_power n) as pd eqn:Hpd; symmetry in Hpd.
+destruct pd as [| (p, e)]; [ easy | ].
+cbn in Hab.
+remember (resolve_2sq_for_prime_4k_1_or_2_with_pow _) as x eqn:Hx.
+symmetry in Hx.
+destruct x as ((u, v), e1).
+cbn in Hab.
+(*
+remember (Nat.odd e) as oe eqn:Hoe.
+symmetry in Hoe.
+destruct oe. {
+  specialize (H1 (p, e) (or_introl eq_refl)).
+  cbn - [ "mod" ] in H1.
+  apply Bool.andb_false_iff in H1.
+...
+*)
+Theorem resolve_2sq_for_prime_4k_1_or_2_with_pow_eq :
+  ∀ p a b e e1,
+  p mod 4 ≠ 3 ∨ Nat.Even e
+  → resolve_2sq_for_prime_4k_1_or_2_with_pow (p, e) =
+    {| sol_ab := (a, b); sol_pow := e1 |}
+  → a² + b² = p ∧ e1 = e.
+Proof.
+intros * Hp43 Hab.
+progress unfold resolve_2sq_for_prime_4k_1_or_2_with_pow in Hab.
+cbn - [ "/" "mod" ] in Hab.
+destruct Hp43 as [Hp43| He]. {
+  apply Nat.eqb_neq in Hp43.
+  rewrite Hp43 in Hab.
+  injection Hab; clear Hab; intros H1 Hr; subst e1.
+  split; [ | easy ].
+  apply Nat.eqb_neq in Hp43.
+Theorem resolve_2sq_for_prime_4k_1_or_2_loop_eq :
+  ∀ p it a b,
+  p ≤ it
+  → p mod 4 ≠ 3
+  → resolve_2sq_for_prime_4k_1_or_2_loop it p = (a, b)
+  → a² + b² = p.
+Proof.
+intros * Hit Hp43 Hr.
+revert p Hit Hp43 Hr.
+induction it; intros. {
+  apply Nat.le_0_r in Hit; subst p.
+  cbn in Hr.
+  now  injection Hr; clear Hr; intros; subst.
+}
+cbn - [ "/" "mod" ] in Hr.
+remember (sqrt_opp_1_mod p) as i eqn:Hi.
+remember (min i (p - i)) as j eqn:Hj.
+move p before b; move i before p; move j before i.
+progress unfold squ_div in Hr.
+remember (j² / p + 1 =? 1) as jp eqn:Hjp.
+symmetry in Hjp.
+destruct jp. {
+  injection Hr; clear Hr; intros; subst a b.
+  apply Nat.eqb_eq in Hjp.
+  replace 1² with 1 by easy.
+Theorem sqrt_opp_1_mod_squ_squ_add_1_divide :
+  ∀ p, Nat.divide p ((sqrt_opp_1_mod p)² + 1).
+Proof.
+intros.
+progress unfold sqrt_opp_1_mod.
+remember (primitive_root_mod p) as r eqn:Hr.
+Theorem Nat_pow_mod_pow_mod :
+  ∀ a b c, Nat_pow_mod a b c = a ^ b mod c.
+Proof.
+intros.
+... ...
+... ...
+apply resolve_2sq_for_prime_4k_1_or_2_with_pow_eq in Hx.
 ...
 
 Theorem Fermat_two_squares :
