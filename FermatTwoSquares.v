@@ -355,6 +355,14 @@ cbn in Hrl.
 apply fold_left_nil_iff in Hrl. {
   destruct Hrl as (H1, Hrl); subst rl.
 Print all_exp.
+Theorem all_exp_nil_iff : ∀ sol1 e rl,
+  all_exp sol1 e rl = [] ↔ e ≤ 1 ∧ rl = [].
+Proof.
+intros.
+split; intros Ha. {
+  destruct e; [ easy | ].
+  destruct e; [ easy | ].
+  cbn in Ha.
 ...
   remember (sol_pow r) as la eqn:Hla.
   clear Hla IHrl.
