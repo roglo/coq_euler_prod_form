@@ -243,166 +243,22 @@ destruct (fold_right _ _ _) as [| b]; [ easy | ].
 now destruct (eq a b).
 Qed.
 
-(*
-Theorem merge_nil_iff :
-  ∀ A (le : A → A → bool) la lb,
-  merge le la lb = [] ↔ la = [] ∧ lb = [].
+Theorem isort_insert_not_nil : ∀ A rel (a : A) la, isort_insert rel a la ≠ [].
 Proof.
-intros.
-split; intros Hla; [ | now destruct Hla; subst ].
-revert lb Hla.
-induction la as [| a]; intros. {
-  split; [ easy | ].
-  now destruct lb.
-}
-exfalso.
-destruct lb as [| b]; [ easy | ].
+intros * Hla.
+induction la as [| b]; [ easy | ].
 cbn in Hla.
-now destruct (le a b).
+now destruct (rel a b).
 Qed.
 
-Theorem merge_stack_nil_iff :
-  ∀ A (le : A → A → bool) la,
-  merge_stack le la = [] ↔ List.Forall (λ a, a = None ∨ a = Some []) la.
-Proof.
-intros.
-split; intros Hla. {
-  apply List.Forall_forall.
-  intros a Ha.
-  induction la as [| b]; [ easy | ].
-  cbn in Hla.
-  destruct Ha as [Ha| Ha]. {
-    subst b.
-    destruct a as [lc| ]; [ | now left ].
-    apply merge_nil_iff in Hla.
-    now right; f_equal.
-  }
-  apply IHla; [ | easy ].
-  destruct b; [ | easy ].
-  now apply merge_nil_iff in Hla.
-}
-specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
-clear Hla; rename H1 into Hla; cbn in Hla.
-induction la as [| a]; [ easy | cbn ].
-destruct a as [lb| ]. {
-  apply merge_nil_iff.
-  split. {
-    specialize (Hla (Some lb) (or_introl eq_refl)).
-    destruct Hla as [Hla| Hla]; [ easy | ].
-    now injection Hla.
-  }
-  apply IHla.
-  intros a Ha.
-  apply Hla.
-  now right.
-}
-apply IHla.
-intros a Ha.
-apply Hla.
-now right.
-Qed.
-*)
-
-(*
-Theorem bsort_nil_iff :
-  ∀ A (le : A → A → bool) la,
-  bsort le la = [] ↔ la = [].
+Theorem isort_nil_iff : ∀ A rel (la : list A), isort rel la = [] ↔ la = [].
 Proof.
 intros.
 split; intros Hla; [ | now subst la ].
-destruct la as [| a]; [ easy | exfalso ].
+induction la as [| a]; [ easy | exfalso ].
 cbn in Hla.
-Theorem iter_merge_nil_iff :
-  ∀ A (le : A → A → bool) la lb,
-  iter_merge le la lb = [] ↔
-  List.Forall (λ a, a = None ∨ a = Some []) la.
-Proof.
-intros.
-split; intros Hla; cycle 1. {
-  revert la Hla.
-  induction lb as [| b]; intros. {
-    cbn.
-    now apply (merge_stack_nil_iff _ le).
-  }
-  cbn.
-  apply IHlb.
-  specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
-  cbn in H1.
-  clear Hla.
-  apply List.Forall_forall.
-  intros lc Hlc.
-  apply H1.
-Search merge_list_to_stack.
-...
-
-Print iter_merge.
-...
-...
-  apply (merge_stack_nil_iff _ le) in Hla.
-  induction la as [a| ]. {
-    destruct lb as [| b]; [ easy | ].
-    cbn.
-    cbn in Hla.
-...
- in Hla.  apply merge_stack_nil_iff.
-}
-Print iter_merge.
-...
-revert la Hla.
-induction lb as [| b]; intros. {
-  split; [ | easy ].
-  cbn in Hla.
-  now apply merge_stack_nil_iff in Hla.
-}
-cbn in Hla.
-exfalso.
-apply IHlb in Hla.
-destruct Hla as (Hla, Hlb); subst lb.
-Print merge_list_to_stack.
-specialize (proj1 (List.Forall_forall _ _) Hla) as H1.
-clear Hla; rename H1 into Hla; cbn in Hla.
-induction la as [| a]. {
-  cbn in Hla.
-  specialize (Hla (Some [b]) (or_introl eq_refl)).
-  now destruct Hla.
-}
-cbn in Hla.
-destruct a as [lc| ]. {
-apply IHla.
-intros c Hc.
-apply Hla.
-cbn.
-Print merge_list_to_stack.
-...
-destruct a as [lb| ]. {
-  specialize (Hla (Some lb) (or_introl eq_refl)).
-    destruct Hla as [Hla| Hla]; [ easy | ].
-    now injection Hla.
-.spe..
-  induction la as [| a]; [ easy | exfalso ].
-  cbn in Hla.
-  destruct a as [lb| ]. {
-    apply merge_nil_iff in Hla.
-    destruct Hla as (H1, Hla); subst lb.
-Print merge_stack.
-...
-revert lb Hla.
-induction la as [| a]; intros. {
-  split; [ easy | ].
-  induction lb as [| b]; [ easy | exfalso ].
-  cbn in Hla, IHlb.
-Print iter_merge.
-....
-
-destruct la as [| b]; [ easy | ].
-cbn in Hla.
-destruct (le a b). {
-Print iter_merge.
-...
-destruct (fold_right _ _ _) as [| b]; [ easy | ].
-now destruct (eq a b).
+now apply isort_insert_not_nil in Hla.
 Qed.
-*)
 
 (* to be completed
 Theorem Fermat_two_squares_any :
@@ -459,7 +315,9 @@ destruct Hrl as (H1, Hrl); subst rl.
 progress unfold merge_solution in Hrl.
 destruct sl as [| s]; [ easy | ].
 apply List_uniq_nil_iff in Hrl.
-
+apply isort_nil_iff in Hrl.
+Search (fold_left _ _ _ = []).
+Print merge_solution.
 ...
 split; intros Hrl; [ | now subst rl ].
 destruct rl as [| r]; [ easy | exfalso ].
