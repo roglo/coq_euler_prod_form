@@ -165,21 +165,18 @@ Definition all_all_exp rl :=
        all_exp sol1 e (r :: rev_rl))
     rl [].
 
+Definition merge_by_diophante sol1 sl sol2 :=
+  let (sol1, sol2) := diophante sol1 sol2 in
+  sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl.
+
 Definition merge_solution sol_list r :=
   let sol1 := sol_ab r in
   let e := sol_pow r in
   match sol_list with
   | [] => [sort_pair Nat.leb sol1]
   | _ =>
-      let sl :=
-        List.fold_left
-          (λ sl sol2,
-             let (sol1, sol2) := diophante sol1 sol2 in
-             sort_pair Nat.leb sol1 :: sort_pair Nat.leb sol2 :: sl)
-          sol_list []
-      in
-      List_uniq (λ s1 s2, fst s1 =? fst s2)
-        (isort compare_sol sl)
+      let sl := List.fold_left (merge_by_diophante sol1) sol_list [] in
+      List_uniq (λ s1 s2, fst s1 =? fst s2) (isort compare_sol sl)
   end.
 
 Definition solutions rl :=
@@ -316,8 +313,8 @@ progress unfold merge_solution in Hrl.
 destruct sl as [| s]; [ easy | ].
 apply List_uniq_nil_iff in Hrl.
 apply isort_nil_iff in Hrl.
-Search (fold_left _ _ _ = []).
-Print merge_solution.
+cbn in Hrl.
+Print merge_by_diophante.
 ...
 split; intros Hrl; [ | now subst rl ].
 destruct rl as [| r]; [ easy | exfalso ].
