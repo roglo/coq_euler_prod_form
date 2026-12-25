@@ -517,6 +517,50 @@ intros.
 progress unfold sqrt_opp_1_mod.
 remember (primitive_root_mod p) as r eqn:Hr.
 rewrite Nat_pow_mod_pow_mod.
+Print primitive_root_mod.
+Print primitive_root_mod_loop.
+Print is_primitive_root_mod.
+Theorem primitive_root_mod_is_primitive_root_mod :
+  ∀ p, is_primitive_root_mod (primitive_root_mod p) p = true.
+Proof.
+intros.
+progress unfold is_primitive_root_mod.
+apply all_true_rngl_and_list_true_iff.
+intros a Ha.
+apply Bool.negb_true_iff.
+apply Nat.eqb_neq.
+intros H1.
+remember (primitive_root_mod p) as r eqn:Hr.
+Print List_uniq.
+Theorem in_List_uniq :
+  ∀ a la, a ∈ List_uniq Nat.eqb la ↔ a ∈ la.
+Proof.
+intros.
+split; intros Ha. {
+  revert a Ha.
+  induction la as [| b]; intros; [ easy | ].
+Theorem List_uniq_cons :
+  ∀ a la,
+  List_uniq Nat.eqb (a :: la) =
+    match la with
+    | [] => [a]
+    | b :: _ =>
+        if Nat.eqb a b then List_uniq Nat.eqb la
+        else a :: List_uniq Nat.eqb la
+    end.
+Proof.
+intros.
+revert a.
+induction la as [| b]; intros; [ easy | ].
+remember (Nat.eqb a b) as ab eqn:Hab; symmetry in Hab.
+destruct ab. {
+  apply Nat.eqb_eq in Hab; subst b.
+  remember (a :: la) as lb; cbn; subst lb.
+  rewrite IHla.
+  cbn.
+... ...
+specialize (primitive_root_mod_is_primitive_root_mod p) as H1.
+rewrite <- Hr in H1.
 ... ...
 ... ...
 apply resolve_2sq_for_prime_4k_1_or_2_with_pow_eq in Hx.
