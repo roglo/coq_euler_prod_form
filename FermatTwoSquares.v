@@ -550,6 +550,9 @@ Theorem List_uniq_cons :
     end.
 Proof.
 intros.
+Print List_uniq.
+(* mettre la fonction de fold_right sous une définition *)
+...
 revert a.
 induction la as [| b]; intros; [ easy | ].
 remember (Nat.eqb a b) as ab eqn:Hab; symmetry in Hab.
@@ -557,7 +560,13 @@ destruct ab. {
   apply Nat.eqb_eq in Hab; subst b.
   remember (a :: la) as lb; cbn; subst lb.
   rewrite IHla.
-  cbn.
+  destruct la as [| b]. {
+    cbn.
+    now rewrite Nat.eqb_refl.
+  }
+  remember (a =? b) as ab eqn:Hab; symmetry in Hab.
+  destruct ab. {
+    apply Nat.eqb_eq in Hab; subst b.
 ... ...
 specialize (primitive_root_mod_is_primitive_root_mod p) as H1.
 rewrite <- Hr in H1.
