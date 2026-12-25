@@ -257,6 +257,54 @@ cbn in Hla.
 now apply isort_insert_not_nil in Hla.
 Qed.
 
+Theorem fold_left_nil_iff :
+  ∀ A B (f : list A → B → list A) la lb,
+  (∀ la b, f la b ≠ [])
+  → List.fold_left f la lb = [] ↔ la = [] ∧ lb = [].
+Proof.
+intros * Hf.
+split; intros Hla; [ | now destruct Hla; subst la lb ].
+revert lb Hla.
+induction la as [| a]; intros. {
+  split; [ easy | ].
+  now destruct lb.
+}
+exfalso.
+cbn in Hla.
+apply IHla in Hla.
+now specialize (Hf lb a).
+Qed.
+
+Theorem fold_left_merge_by_diophante_nil_iff :
+  ∀ la lb s,
+  List.fold_left (merge_by_diophante s) la lb = [] ↔ la = [] ∧ lb = [].
+Proof.
+intros.
+apply fold_left_nil_iff.
+intros lc b.
+progress unfold merge_by_diophante.
+now destruct (diophante s b).
+Qed.
+
+Theorem fold_left_merge_solutions_nil_iff :
+  ∀ rl sl, fold_left merge_solution rl sl = [] ↔ rl = [] ∧ sl = [].
+Proof.
+intros.
+apply fold_left_nil_iff.
+intros la b.
+clear rl sl.
+progress unfold merge_solution.
+induction la as [| a]; [ easy | ].
+intros Hrl.
+apply List_uniq_nil_iff in Hrl.
+apply isort_nil_iff in Hrl.
+cbn in Hrl.
+apply fold_left_merge_by_diophante_nil_iff in Hrl.
+destruct Hrl as (H1, Hrl); subst la.
+progress unfold merge_by_diophante in Hrl.
+now destruct (diophante (sol_ab b) a).
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -299,22 +347,22 @@ Theorem solutions_nil_iff : ∀ rl, solutions rl = [] ↔ rl = [].
 Proof.
 intros.
 progress unfold solutions.
-Theorem fold_left_merge_solutions_nil_iff :
-  ∀ rl sl, fold_left merge_solution rl sl = [] ↔ rl = [] ∧ sl = [].
-Proof.
-intros.
-split; intros Hrl; [ | now destruct Hrl; subst ].
-revert sl Hrl.
-induction rl as [| r]; intros; [ easy | exfalso ].
+split; intros Hrl; [ | now subst rl ].
+apply fold_left_merge_solutions_nil_iff in Hrl.
+destruct Hrl as (Hrl, _).
+induction rl as [| r]; [ easy | exfalso ].
 cbn in Hrl.
-apply IHrl in Hrl.
-destruct Hrl as (H1, Hrl); subst rl.
-progress unfold merge_solution in Hrl.
-destruct sl as [| s]; [ easy | ].
-apply List_uniq_nil_iff in Hrl.
-apply isort_nil_iff in Hrl.
-cbn in Hrl.
-Print merge_by_diophante.
+apply fold_left_nil_iff in Hrl. {
+  destruct Hrl as (H1, Hrl); subst rl.
+Print all_exp.
+...
+  remember (sol_pow r) as la eqn:Hla.
+  clear Hla IHrl.
+  revert r Hrl.
+  induction la as [| a]; intros; [ easy | ].
+  cbn in Hrl.
+  destruct a; [ easy | ].
+  cbn in Hrl.
 ...
 split; intros Hrl; [ | now subst rl ].
 destruct rl as [| r]; [ easy | exfalso ].
