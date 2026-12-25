@@ -305,6 +305,41 @@ progress unfold merge_by_diophante in Hrl.
 now destruct (diophante (sol_ab b) a).
 Qed.
 
+Theorem all_exp_nil_iff : ∀ sol1 e rl,
+  all_exp sol1 e rl = [] ↔ e ≤ 1 ∧ rl = [].
+Proof.
+intros.
+split; intros Ha. {
+  destruct e; [ easy | ].
+  destruct e; [ easy | exfalso ].
+  revert rl Ha.
+  induction e; intros; [ easy | ].
+  remember (S (S e)) as a; cbn in Ha; subst a.
+  now apply IHe in Ha.
+}
+destruct Ha as (He, Hrl); subst rl; cbn.
+destruct e; [ easy | ].
+destruct e; [ easy | ].
+now apply Nat.succ_le_mono in He.
+Qed.
+
+Theorem solutions_nil_iff : ∀ rl, solutions rl = [] ↔ rl = [].
+Proof.
+intros.
+progress unfold solutions.
+split; intros Hrl; [ | now subst rl ].
+apply fold_left_merge_solutions_nil_iff in Hrl.
+destruct Hrl as (Hrl, _).
+induction rl as [| r]; [ easy | exfalso ].
+cbn in Hrl.
+apply fold_left_nil_iff in Hrl. {
+  destruct Hrl as (H1, Hrl); subst rl.
+  now apply all_exp_nil_iff in Hrl.
+}
+intros * H1.
+now apply all_exp_nil_iff in H1.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -315,7 +350,7 @@ intros.
 split; intros Hn. {
   remember (resolve_2sq n) as lab eqn:Hlab.
   symmetry in Hlab.
-  destruct lab as [| ab]. {
+  destruct lab as [| (a, b)]. {
     progress unfold resolve_2sq in Hlab.
     remember (n =? 0) as nz eqn:Hnz.
     symmetry in Hnz.
@@ -342,53 +377,19 @@ split; intros Hn. {
       now rewrite Nat.mul_comm, Nat.Div0.mod_mul in Hy.
     }
     clear Hx.
-Print solutions.
-Theorem solutions_nil_iff : ∀ rl, solutions rl = [] ↔ rl = [].
+    apply solutions_nil_iff in Hlab.
+    apply List.map_eq_nil in Hlab.
+    progress unfold prime_decomp_with_power in Hlab.
+    apply list_regroup_nil_iff in Hlab.
+    apply prime_decomp_nil_iff in Hlab.
+    now destruct Hlab.
+  }
+  exists a, b.
+Search resolve_2sq.
+Theorem resolve_2sq_spec :
+  ∀ n a b, (a, b) ∈ resolve_2sq n → n = a² + b².
 Proof.
-intros.
-progress unfold solutions.
-split; intros Hrl; [ | now subst rl ].
-apply fold_left_merge_solutions_nil_iff in Hrl.
-destruct Hrl as (Hrl, _).
-induction rl as [| r]; [ easy | exfalso ].
-cbn in Hrl.
-apply fold_left_nil_iff in Hrl. {
-  destruct Hrl as (H1, Hrl); subst rl.
-Print all_exp.
-Theorem all_exp_nil_iff : ∀ sol1 e rl,
-  all_exp sol1 e rl = [] ↔ e ≤ 1 ∧ rl = [].
-Proof.
-intros.
-split; intros Ha. {
-  destruct e; [ easy | ].
-  destruct e; [ easy | ].
-  cbn in Ha.
-...
-  remember (sol_pow r) as la eqn:Hla.
-  clear Hla IHrl.
-  revert r Hrl.
-  induction la as [| a]; intros; [ easy | ].
-  cbn in Hrl.
-  destruct a; [ easy | ].
-  cbn in Hrl.
-...
-split; intros Hrl; [ | now subst rl ].
-destruct rl as [| r]; [ easy | exfalso ].
-cbn in Hrl.
-Print all_exp.
-...
-    remember (map _ _) as la eqn:Hla.
-    symmetry in Hla.
-    induction la as [| sol1]. {
-      clear Hlab.
-      apply List.map_eq_nil in Hla.
-      progress unfold prime_decomp_with_power in Hla.
-      apply list_regroup_nil_iff in Hla.
-      apply prime_decomp_nil_iff in Hla.
-      now destruct Hla.
-    }
-Print solutions.
-    cbn in Hlab.
+intros * Hab.
 ...
 
 Theorem Fermat_two_squares :
