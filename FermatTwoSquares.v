@@ -80,7 +80,7 @@ Proof. easy. Qed.
 
 Definition List_Forall_bool {A} (f : A → bool) l := ⋀ (x ∈ l), f x.
 
-Definition is_primitive_root_mod p g :=
+Definition is_primitive_root p g :=
   ⋀ (q ∈ List_uniq Nat.eqb (prime_decomp (p - 1))),
     negb (Nat_pow_mod g ((p - 1) / q) p =? 1).
 
@@ -89,18 +89,18 @@ Definition two_squ_resolvable pd :=
     let '(p, k) := pk in
     negb (Nat.eqb (p mod 4) 3) || Nat.even k.
 
-Fixpoint primitive_root_mod_loop it p g :=
+Fixpoint primitive_root_loop it p g :=
   match it with
   | 0 => 0
   | S it' =>
-      if is_primitive_root_mod p g then g
-      else primitive_root_mod_loop it' p (S g)
+      if is_primitive_root p g then g
+      else primitive_root_loop it' p (S g)
   end.
 
-Definition primitive_root_mod p := primitive_root_mod_loop p p 2.
+Definition primitive_root p := primitive_root_loop p p 2.
 
 Definition sqrt_opp_1_mod p :=
-  let g := primitive_root_mod p in
+  let g := primitive_root p in
   Nat_pow_mod g ((p - 1) / 4) p.
 
 Definition Nat_diff a b := if a <? b then b - a else a - b.
@@ -604,28 +604,43 @@ Theorem sqrt_opp_1_mod_squ_squ_add_1_divide :
 Proof.
 intros.
 progress unfold sqrt_opp_1_mod.
-remember (primitive_root_mod p) as r eqn:Hr.
+remember (primitive_root p) as r eqn:Hr.
 rewrite Nat_pow_mod_pow_mod.
-Print primitive_root_mod.
-Print primitive_root_mod_loop.
-Print is_primitive_root_mod.
-Theorem primitive_root_mod_is_primitive_root_mod :
-  ∀ p, is_primitive_root_mod (primitive_root_mod p) p = true.
+Print primitive_root.
+Print primitive_root_loop.
+Print is_primitive_root.
+Theorem primitive_root_is_primitive_root :
+  ∀ p, is_primitive_root p (primitive_root p) = true.
 Proof.
 intros.
-progress unfold is_primitive_root_mod.
+progress unfold primitive_root.
+Theorem primitive_root_loop_is_primitive_root :
+  ∀ it p g,
+  p ≤ it
+  → is_primitive_root p (primitive_root_loop it p g) = true.
+Proof.
+intros * Hit.
+revert p g Hit.
+induction it; intros; [ now apply Nat.le_0_r in Hit; subst | cbn ].
+remember (is_primitive_root p g) as pr eqn:Hpr; symmetry in Hpr.
+destruct pr; [ easy | ].
+... ...
+apply primitive_root_loop_is_primitive_root.
+...
+progress unfold is_primitive_root.
 apply all_true_rngl_and_list_true_iff.
 intros a Ha.
 apply Bool.negb_true_iff.
 apply Nat.eqb_neq.
 intros H1.
-remember (primitive_root_mod p) as r eqn:Hr.
+remember (primitive_root p) as r eqn:Hr.
 apply -> in_List_uniq_iff in Ha.
 rename a into q.
 rewrite Nat_pow_mod_pow_mod in H1.
+Print primitive_root_loop.
 ... ...
 ... ...
-specialize (primitive_root_mod_is_primitive_root_mod p) as H1.
+specialize (primitive_root_is_primitive_root p) as H1.
 rewrite <- Hr in H1.
 ... ...
 ... ...
