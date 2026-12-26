@@ -622,6 +622,7 @@ intros H1.
 remember (primitive_root_mod p) as r eqn:Hr.
 apply -> in_List_uniq_iff in Ha.
 rename a into q.
+rewrite Nat_pow_mod_pow_mod in H1.
 ... ...
 ... ...
 specialize (primitive_root_mod_is_primitive_root_mod p) as H1.
