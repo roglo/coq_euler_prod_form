@@ -603,9 +603,11 @@ Theorem sqrt_opp_1_mod_squ_squ_add_1_divide :
   ∀ p, Nat.divide p ((sqrt_opp_1_mod p)² + 1).
 Proof.
 intros.
-progress unfold sqrt_opp_1_mod.
+remember (sqrt_opp_1_mod p) as i eqn:Hi.
+progress unfold sqrt_opp_1_mod in Hi.
+rewrite Nat_pow_mod_pow_mod in Hi.
 remember (primitive_root p) as r eqn:Hr.
-rewrite Nat_pow_mod_pow_mod.
+...
 Print primitive_root.
 Print primitive_root_loop.
 Print is_primitive_root.
