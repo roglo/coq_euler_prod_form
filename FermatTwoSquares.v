@@ -420,6 +420,55 @@ destruct bc. {
 now cbn; rewrite Hab.
 Qed.
 
+Theorem List_uniq_cons_cons_id :
+  ∀ a la, List_uniq Nat.eqb (a :: a :: la) = List_uniq Nat.eqb (a :: la).
+Proof.
+intros.
+rewrite List_uniq_cons.
+now rewrite Nat.eqb_refl.
+Qed.
+
+Theorem in_List_uniq_iff :
+  ∀ a la, a ∈ List_uniq Nat.eqb la ↔ a ∈ la.
+Proof.
+intros.
+split; intros Ha. {
+  revert a Ha.
+  induction la as [| b]; intros; [ easy | ].
+  rewrite List_uniq_cons in Ha.
+  destruct la as [| c]; [ easy | ].
+  cbn in Ha.
+  remember (b =? c) as bc eqn:Hbc; symmetry in Hbc.
+  destruct bc. {
+    apply Nat.eqb_eq in Hbc; subst c.
+    cbn in IHla.
+    apply IHla in Ha.
+    destruct Ha as [Ha| Ha]; [ now subst b; left | ].
+    now right; right.
+  }
+  destruct Ha as [Ha| Ha]; [ now subst b; left | ].
+  cbn in IHla.
+  apply IHla in Ha.
+  destruct Ha as [Ha| Ha]; [ now subst c; right; left | ].
+  now right; right.
+}
+induction la as [| b]; [ easy | ].
+destruct Ha as [Ha| Ha]. {
+  subst b.
+  rewrite List_uniq_cons.
+  destruct la as [| b]; [ now left | ].
+  remember (a =? b) as ab eqn:Hab; symmetry in Hab.
+  destruct ab; [ | now left ].
+  apply Nat.eqb_eq in Hab; subst b.
+  now apply IHla; left.
+}
+rewrite List_uniq_cons.
+destruct la as [| c]; [ easy | ].
+remember (b =? c) as bc eqn:Hbc; symmetry in Hbc.
+destruct bc; [ now apply IHla | ].
+now right; apply IHla.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -571,45 +620,8 @@ apply Bool.negb_true_iff.
 apply Nat.eqb_neq.
 intros H1.
 remember (primitive_root_mod p) as r eqn:Hr.
-Print List_uniq.
-Theorem in_List_uniq :
-  ∀ a la, a ∈ List_uniq Nat.eqb la ↔ a ∈ la.
-Proof.
-intros.
-split; intros Ha. {
-  revert a Ha.
-  induction la as [| b]; intros; [ easy | ].
-  rewrite List_uniq_cons in Ha.
-  destruct la as [| c]; [ easy | ].
-  cbn in Ha.
-  remember (b =? c) as bc eqn:Hbc; symmetry in Hbc.
-  destruct bc. {
-    apply Nat.eqb_eq in Hbc; subst c.
-    cbn in IHla.
-    apply IHla in Ha.
-    destruct Ha as [Ha| Ha]; [ now subst b; left | ].
-    now right; right.
-  }
-  destruct Ha as [Ha| Ha]; [ now subst b; left | ].
-  cbn in IHla.
-  apply IHla in Ha.
-  destruct Ha as [Ha| Ha]; [ now subst c; right; left | ].
-  now right; right.
-}
-revert a Ha.
-
-induction la as [| b]; intros; [ easy | ].
-destruct Ha as [Ha| Ha]. {
-  subst b; cbn.
-  clear IHla.
-  remember (fold_right (List_uniq_fold Nat.eqb) [] la) as lb.
-  clear la Heqlb.
-  induction lb as [| b]; [ now cbn; left | cbn ].
-  remember (a =? b) as ab eqn:Hab; symmetry in Hab.
-  destruct ab; [ now apply Nat.eqb_eq in Hab; subst b; left | ].
-  now left.
-}
-cbn.
+apply -> in_List_uniq_iff in Ha.
+rename a into q.
 ... ...
 ... ...
 specialize (primitive_root_mod_is_primitive_root_mod p) as H1.
