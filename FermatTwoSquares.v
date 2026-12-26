@@ -10,14 +10,14 @@ Require Import RingLike.Nat_algebra.
 
 Require Import Misc Primes.
 
+Definition List_uniq_fold {A} (eq : A → A → bool) a lb :=
+  match lb with
+  | b :: lb' => if eq a b then b :: lb' else a :: b :: lb'
+  | [] => [a]
+  end.
+
 Definition List_uniq {A} (eq : A → A → bool) (la : list A) :=
-  List.fold_right
-    (λ a lb,
-       match lb with
-       | b :: lb' => if eq a b then b :: lb' else a :: b :: lb'
-       | [] => [a]
-       end)
-    [] la.
+  List.fold_right (List_uniq_fold eq) [] la.
 
 Definition List_regroup {A} (eq : A → A → bool) (la : list A) :=
   List.fold_right
@@ -238,6 +238,7 @@ split; intros Hla; [ | now subst la ].
 destruct la as [| a]; [ easy | exfalso ].
 cbn in Hla.
 destruct (fold_right _ _ _) as [| b]; [ easy | ].
+cbn in Hla.
 now destruct (eq a b).
 Qed.
 
@@ -378,6 +379,45 @@ f_equal.
 f_equal.
 rewrite IHb.
 now rewrite Nat.Div0.mod_mod.
+Qed.
+
+Theorem List_uniq_cons :
+  ∀ a la,
+  List_uniq Nat.eqb (a :: la) =
+    match la with
+    | [] => [a]
+    | b :: _ =>
+        if Nat.eqb a b then List_uniq Nat.eqb la
+        else a :: List_uniq Nat.eqb la
+    end.
+Proof.
+intros.
+cbn.
+destruct la as [| b]; [ easy | ].
+remember (Nat.eqb a b) as ab eqn:Hab; symmetry in Hab.
+destruct ab. {
+  apply Nat.eqb_eq in Hab; subst b.
+  cbn.
+  remember (fold_right (List_uniq_fold Nat.eqb) [] la) as lb eqn:Hlb.
+  clear la Hlb.
+  destruct lb as [| b]; [ now cbn; rewrite Nat.eqb_refl | cbn ].
+  remember (a =? b) as ab eqn:Hab; symmetry in Hab.
+  destruct ab. {
+    apply Nat.eqb_eq in Hab; subst b.
+    now cbn; rewrite Nat.eqb_refl.
+  }
+  now cbn; rewrite Nat.eqb_refl.
+}
+cbn.
+remember (fold_right (List_uniq_fold Nat.eqb) [] la) as lb.
+clear la Heqlb.
+destruct lb as [| c]; [ now cbn; rewrite Hab | cbn ].
+remember (b =? c) as bc eqn:Hbc; symmetry in Hbc.
+destruct bc. {
+  apply Nat.eqb_eq in Hbc; subst c.
+  now cbn; rewrite Hab.
+}
+now cbn; rewrite Hab.
 Qed.
 
 (* to be completed
@@ -539,34 +579,38 @@ intros.
 split; intros Ha. {
   revert a Ha.
   induction la as [| b]; intros; [ easy | ].
-Theorem List_uniq_cons :
-  ∀ a la,
-  List_uniq Nat.eqb (a :: la) =
-    match la with
-    | [] => [a]
-    | b :: _ =>
-        if Nat.eqb a b then List_uniq Nat.eqb la
-        else a :: List_uniq Nat.eqb la
-    end.
-Proof.
-intros.
-Print List_uniq.
-(* mettre la fonction de fold_right sous une définition *)
-...
-revert a.
-induction la as [| b]; intros; [ easy | ].
-remember (Nat.eqb a b) as ab eqn:Hab; symmetry in Hab.
-destruct ab. {
-  apply Nat.eqb_eq in Hab; subst b.
-  remember (a :: la) as lb; cbn; subst lb.
-  rewrite IHla.
-  destruct la as [| b]. {
-    cbn.
-    now rewrite Nat.eqb_refl.
+  rewrite List_uniq_cons in Ha.
+  destruct la as [| c]; [ easy | ].
+  cbn in Ha.
+  remember (b =? c) as bc eqn:Hbc; symmetry in Hbc.
+  destruct bc. {
+    apply Nat.eqb_eq in Hbc; subst c.
+    cbn in IHla.
+    apply IHla in Ha.
+    destruct Ha as [Ha| Ha]; [ now subst b; left | ].
+    now right; right.
   }
+  destruct Ha as [Ha| Ha]; [ now subst b; left | ].
+  cbn in IHla.
+  apply IHla in Ha.
+  destruct Ha as [Ha| Ha]; [ now subst c; right; left | ].
+  now right; right.
+}
+revert a Ha.
+
+induction la as [| b]; intros; [ easy | ].
+destruct Ha as [Ha| Ha]. {
+  subst b; cbn.
+  clear IHla.
+  remember (fold_right (List_uniq_fold Nat.eqb) [] la) as lb.
+  clear la Heqlb.
+  induction lb as [| b]; [ now cbn; left | cbn ].
   remember (a =? b) as ab eqn:Hab; symmetry in Hab.
-  destruct ab. {
-    apply Nat.eqb_eq in Hab; subst b.
+  destruct ab; [ now apply Nat.eqb_eq in Hab; subst b; left | ].
+  now left.
+}
+cbn.
+... ...
 ... ...
 specialize (primitive_root_mod_is_primitive_root_mod p) as H1.
 rewrite <- Hr in H1.
