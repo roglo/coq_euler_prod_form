@@ -600,8 +600,29 @@ destruct jp. {
   apply Nat.eqb_eq in Hjp.
   replace 1² with 1 by easy.
 Theorem sqrt_opp_1_mod_squ_squ_add_1_divide :
-  ∀ p, Nat.divide p ((sqrt_opp_1_mod p)² + 1).
+  ∀ p, prime p → Nat.divide p ((sqrt_opp_1_mod p)² + 1).
 Proof.
+intros * Hp.
+progress unfold sqrt_opp_1_mod.
+rewrite Nat_pow_mod_pow_mod.
+remember (primitive_root p) as r eqn:Hr.
+remember ((p - 1) / 4) as a eqn:Ha.
+specialize (Fermat_little p Hp r) as H1.
+assert (H: 1 ≤ r < p). {
+Search primitive_root.
+Print primitive_root.
+Theorem primitive_root_bounds : ∀ p, 1 ≤ primitive_root p < p.
+Proof.
+intros.
+progress unfold primitive_root.
+Theorem primitive_root_loop_bounds :
+  ∀ it p r, p ≤ it → 1 ≤ primitive_root_loop it p r < p.
+Proof.
+intros * Hit.
+revert p r Hit.
+induction it; intros; cbn. {
+  apply Nat.le_0_r in Hit; subst p.
+...
 intros.
 remember (sqrt_opp_1_mod p) as i eqn:Hi.
 progress unfold sqrt_opp_1_mod in Hi.
