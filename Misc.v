@@ -672,14 +672,22 @@ Fixpoint Nat_pow_mod_loop a b c :=
 
 Definition Nat_pow_mod a b c := Nat_pow_mod_loop a b c.
 
-Theorem Nat_pow_mod_is_pow_mod : ∀ a b c,
-  c ≠ 0 → Nat_pow_mod a b c = (a ^ b) mod c.
+Theorem Nat_pow_mod_pow_mod :
+  ∀ a b c, Nat_pow_mod a b c = a ^ b mod c.
 Proof.
-intros * Hcz.
-revert a.
+intros.
+progress unfold Nat_pow_mod.
+revert a c.
 induction b; intros; [ easy | ].
-cbn; rewrite IHb.
-apply Nat.Div0.mul_mod_idemp_r.
+cbn.
+rewrite <- Nat.Div0.mul_mod_idemp_l; symmetry.
+rewrite <- Nat.Div0.mul_mod_idemp_l; symmetry.
+rewrite <- Nat.Div0.mul_mod_idemp_r; symmetry.
+rewrite <- Nat.Div0.mul_mod_idemp_r; symmetry.
+f_equal.
+f_equal.
+rewrite IHb.
+now rewrite Nat.Div0.mod_mod.
 Qed.
 
 Theorem Nat_pow_sub_pow : ∀ a b n,

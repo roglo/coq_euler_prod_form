@@ -363,24 +363,6 @@ apply Bool.not_false_iff_true in Hx.
 now apply Hx, Hf.
 Qed.
 
-Theorem Nat_pow_mod_pow_mod :
-  ∀ a b c, Nat_pow_mod a b c = a ^ b mod c.
-Proof.
-intros.
-progress unfold Nat_pow_mod.
-revert a c.
-induction b; intros; [ easy | ].
-cbn.
-rewrite <- Nat.Div0.mul_mod_idemp_l; symmetry.
-rewrite <- Nat.Div0.mul_mod_idemp_l; symmetry.
-rewrite <- Nat.Div0.mul_mod_idemp_r; symmetry.
-rewrite <- Nat.Div0.mul_mod_idemp_r; symmetry.
-f_equal.
-f_equal.
-rewrite IHb.
-now rewrite Nat.Div0.mod_mod.
-Qed.
-
 Theorem List_uniq_cons :
   ∀ a la,
   List_uniq Nat.eqb (a :: la) =
@@ -602,6 +584,20 @@ destruct jp. {
 Theorem sqrt_opp_1_mod_squ_squ_add_1_divide :
   ∀ p, prime p → Nat.divide p ((sqrt_opp_1_mod p)² + 1).
 Proof.
+intros * Hp.
+apply Nat.Lcm0.mod_divide.
+rewrite <- Nat.Div0.add_mod_idemp_l.
+progress unfold sqrt_opp_1_mod.
+remember (primitive_root p) as r eqn:Hr.
+rewrite Nat_pow_mod_pow_mod.
+remember ((p - 1) / 4) as a eqn:Ha.
+rewrite Nat.pow_2_r.
+rewrite Nat.Div0.mul_mod_idemp_l.
+rewrite Nat.Div0.mul_mod_idemp_r.
+rewrite <- Nat.pow_2_r.
+rewrite Nat.Div0.add_mod_idemp_l.
+apply Nat.Lcm0.mod_divide.
+...
 intros * Hp.
 progress unfold sqrt_opp_1_mod.
 rewrite Nat_pow_mod_pow_mod.

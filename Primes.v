@@ -2138,7 +2138,7 @@ Proof.
 intros * Hp * Hip.
 assert (Hpz : p ≠ 0) by now intros H; rewrite H in Hp.
 unfold inv_mod.
-rewrite Nat_pow_mod_is_pow_mod; [ | now intros H; subst p ].
+rewrite Nat_pow_mod_pow_mod.
 split. {
   apply Nat.nlt_ge; intros Hi.
   remember (i ^ (p - 2) mod p) as j eqn:Hj; symmetry in Hj.
@@ -2204,7 +2204,7 @@ Proof.
 intros * Hp * Hip Hcon.
 assert (Hpz : p ≠ 0) by now intros H; rewrite H in Hp.
 unfold inv_mod in Hcon.
-rewrite Nat_pow_mod_is_pow_mod in Hcon; [ | now intros H; subst p ].
+rewrite Nat_pow_mod_pow_mod in Hcon.
 specialize (Fermat_little_1 p Hp i) as H1.
 rewrite (Nat.mod_small i) in H1; [ | flia Hip ].
 rewrite <- Hcon in H1 at 2.
@@ -2239,7 +2239,7 @@ Proof.
 intros * Hp * Hip.
 assert (Hpz : p ≠ 0) by now intros H; rewrite H in Hp.
 unfold inv_mod.
-rewrite Nat_pow_mod_is_pow_mod; [ | easy ].
+rewrite Nat_pow_mod_pow_mod.
 rewrite Nat.Div0.mul_mod_idemp_l.
 replace i with (i ^ 1) at 2 by now rewrite Nat.pow_1_r.
 rewrite <- Nat.pow_add_r.
@@ -2317,7 +2317,7 @@ assert
   apply Nat.Lcm0.mod_divide in H4.
   rewrite Nat.mod_small in H4. 2: {
     unfold inv_mod.
-    rewrite Nat_pow_mod_is_pow_mod; [ | easy ].
+    rewrite Nat_pow_mod_pow_mod.
     now apply Nat.mod_upper_bound.
   }
   rewrite H4 in H1.
@@ -2485,8 +2485,8 @@ Proof.
 intros * Hp * Hip.
 assert (Hpz : p ≠ 0) by now intros H; rewrite H in Hp.
 unfold inv_mod.
-rewrite Nat_pow_mod_is_pow_mod; [ | now intros H; subst p ].
-rewrite Nat_pow_mod_is_pow_mod; [ | now intros H; subst p ].
+rewrite Nat_pow_mod_pow_mod.
+rewrite Nat_pow_mod_pow_mod.
 rewrite Nat_mod_pow_mod.
 rewrite <- Nat.pow_mul_r.
 rewrite <- Nat.pow_2_r.
