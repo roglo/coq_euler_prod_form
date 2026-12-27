@@ -451,6 +451,40 @@ destruct bc; [ now apply IHla | ].
 now right; apply IHla.
 Qed.
 
+Theorem Nat_add_mod_cancel_l :
+  ∀ n m p q, p + n ≡ (p + m) mod q ↔ n ≡ m mod q.
+Proof.
+intros.
+assert (H1 : ∀ n m, m ≤ n → p + n ≡ (p + m) mod q ↔ n ≡ m mod q). {
+  intros.
+  split; intros H1; cycle 1. {
+    rewrite <- Nat.Div0.add_mod_idemp_r.
+    rewrite H1.
+    now rewrite Nat.Div0.add_mod_idemp_r.
+  }
+  do 2 rewrite (Nat.add_comm p) in H1.
+  apply Nat_eq_mod_sub_0 in H1; cycle 1. {
+    now apply Nat.add_le_mono_r.
+  }
+  rewrite Nat.sub_add_distr in H1.
+  rewrite Nat_sub_sub_swap in H1.
+  rewrite Nat.add_sub in H1.
+  now apply Nat_eq_mod_sub_0.
+}
+destruct (le_dec m n) as [Hmn| Hmn]; [ now apply H1 | ].
+apply Nat.nle_gt, Nat.lt_le_incl in Hmn.
+split; intros H; symmetry in H |-*; [ | now apply H1 ].
+now apply H1.
+Qed.
+
+Theorem Nat_add_mod_cancel_r :
+  ∀ n m p q, n + p ≡ (m + p) mod q ↔ n ≡ m mod q.
+Proof.
+intros.
+do 2 rewrite (Nat.add_comm _ p).
+apply Nat_add_mod_cancel_l.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -620,75 +654,34 @@ replace 0 with (0 mod p) at 4; cycle 1. {
   now apply prime_ge_2.
 }
 rewrite Nat.Div0.add_mod_idemp_l.
-Theorem Nat_add_mod_cancel_l :
-  ∀ n m p q, p + n ≡ (p + m) mod q ↔ n ≡ m mod q.
-Proof.
-intros.
-split; intros H1; cycle 1. {
-  rewrite <- Nat.Div0.add_mod_idemp_r.
-  rewrite H1.
-  now rewrite Nat.Div0.add_mod_idemp_r.
+apply (Nat_add_mod_cancel_r _ _ (p - 1)).
+rewrite Nat.add_sub_assoc, Nat.add_0_l; cycle 1. {
+  apply (Nat.le_trans _ 2); [ now apply -> Nat.succ_le_mono | ].
+  now apply prime_ge_2.
 }
-...
-rewrite <- Nat.Div0.add_mod_idemp_r in H1; symmetry in H1.
-rewrite <- Nat.Div0.add_mod_idemp_r in H1; symmetry in H1.
-remember (n mod q) as a.
-remember (m mod q) as b.
-Search ((_ - _) ≡ _ mod  _).
-......
-  revert n m H1.
-  induction p; intros; [ easy | ].
-  do 2 rewrite Nat.add_succ_comm in H1.
-  apply IHp in H1.
-...
-Search (S _ = S _).
-Theorem Nat_succ_mod : ∀ a b c, S a ≡ S b mod c ↔ a ≡ b mod c.
-Proof.
-intros.
-
-destruct (Nat.eq_dec c 0) as [Hcz| Hcz]. {
-  subst c; cbn.
-  apply Nat.succ_inj_wd.
-}
-split; intros Hab. {
-  revert a Hab.
-  induction b; intros. {
-    apply Nat_eq_mod_sub_0 in Hab; cycle 1. {
-      now apply -> Nat.succ_le_mono.
-    }
-    rewrite Nat_sub_succ_1 in Hab.
-    rewrite Hab.
-    symmetry.
-    apply Nat.Div0.mod_0_l.
-  }
-
-...
-    rewrite (Nat.mod_small 0); [ | now apply Nat.neq_0_lt_0 ].
-    apply Nat.Lcm0.mod_divide.
-    exists
-...
+rewrite Nat.add_shuffle0, Nat.add_sub.
+rewrite <- (Nat.mul_1_l p) at 2.
+rewrite Nat.Div0.mod_add.
 specialize (Fermat_little p Hp r) as H1.
-...
-intros * Hp.
-progress unfold sqrt_opp_1_mod.
-rewrite Nat_pow_mod_pow_mod.
-remember (primitive_root p) as r eqn:Hr.
-remember ((p - 1) / 4) as a eqn:Ha.
-specialize (Fermat_little p Hp r) as H1.
-assert (H: 1 ≤ r < p). {
-Search primitive_root.
-Print primitive_root.
+assert (H : 1 ≤ r < p). {
+  rewrite Hr.
 Theorem primitive_root_bounds : ∀ p, 1 ≤ primitive_root p < p.
 Proof.
 intros.
 progress unfold primitive_root.
 Theorem primitive_root_loop_bounds :
-  ∀ it p r, p ≤ it → 1 ≤ primitive_root_loop it p r < p.
+  ∀ it p r, 2 ≤ p → p ≤ it → 1 ≤ primitive_root_loop it p r < p.
 Proof.
-intros * Hit.
-revert p r Hit.
+intros * H2p Hit.
+revert p r H2p Hit.
 induction it; intros; cbn. {
-  apply Nat.le_0_r in Hit; subst p.
+  now apply Nat.le_0_r in Hit; subst p.
+}
+destruct p; [ easy | ].
+remember (is_primitive_root (S p) r) as pr eqn:Hpr.
+symmetry in Hpr.
+destruct pr; cycle 1. {
+  apply IHit; [ easy | ].
 ...
 intros.
 remember (sqrt_opp_1_mod p) as i eqn:Hi.
