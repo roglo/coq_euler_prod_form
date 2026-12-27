@@ -631,8 +631,8 @@ rewrite Nat.Div0.mul_mod_idemp_r.
 rewrite <- Nat.pow_2_r.
 rewrite <- Nat.pow_mul_r.
 subst a.
-replace ((p - 1) / 4 * 2) with ((p - 1) / 2); cycle 1. {
-  replace 1 with (1 mod 4) in Hp4 at 2; cycle 1. {
+progress replace ((p - 1) / 4 * 2) with ((p - 1) / 2); cycle 1. {
+  progress replace 1 with (1 mod 4) in Hp4 at 2; cycle 1. {
     apply Nat.mod_small.
     now apply -> Nat.succ_lt_mono.
   }
@@ -644,11 +644,11 @@ replace ((p - 1) / 4 * 2) with ((p - 1) / 2); cycle 1. {
   destruct Hp4 as (m, Hm).
   rewrite Hm.
   rewrite Nat.div_mul; [ | easy ].
-  replace 4 with (2 * 2) by easy.
+  progress replace 4 with (2 * 2) by easy.
   rewrite Nat.mul_assoc.
   now apply Nat.div_mul.
 }
-replace 0 with (0 mod p) at 4; cycle 1. {
+progress replace 0 with (0 mod p) at 4; cycle 1. {
   apply Nat.mod_small.
   apply (Nat.lt_trans _ 1); [ easy | ].
   now apply prime_ge_2.
@@ -669,6 +669,26 @@ Theorem primitive_root_bounds : ∀ p, 1 ≤ primitive_root p < p.
 Proof.
 intros.
 progress unfold primitive_root.
+Theorem primitive_root_upper_bound : ∀ p, primitive_root p < p.
+Proof.
+intros.
+progress unfold primitive_root.
+Theorem primitive_root_loop_upper_bound :
+  ∀ it p r, 2 ≤ p → primitive_root_loop it p r < p.
+Proof.
+intros * H2p.
+revert p r H2p.
+induction it; intros; cbn. {
+  now apply (Nat.lt_le_trans _ 2).
+}
+remember (is_primitive_root p r) as pr eqn:Hpr.
+symmetry in Hpr.
+destruct pr; [ | now apply IHit ].
+...
+intros.
+remember (sqrt_opp_1_mod p) as i eqn:Hi.
+...
+
 Theorem primitive_root_loop_bounds :
   ∀ it p r, 2 ≤ p → p ≤ it → 1 ≤ primitive_root_loop it p r < p.
 Proof.
@@ -722,6 +742,48 @@ rename a into q.
 rewrite Nat_pow_mod_pow_mod in H1.
 Print primitive_root_loop.
 ... ...
+... ...
+  __admit.
+}
+specialize (H1 H); clear H.
+progress replace (p - 1) with ((p - 1) / 2 * 2) in H1; cycle 1. {
+  rewrite Nat.mul_comm.
+  rewrite <- Nat.Lcm0.divide_div_mul_exact. {
+    rewrite Nat.mul_comm.
+    now apply Nat.div_mul.
+  }
+  progress replace 1 with (1 mod 4) in Hp4 at 2; cycle 1. {
+    apply Nat.mod_small.
+    now apply -> Nat.succ_lt_mono.
+  }
+  apply Nat_eq_mod_sub_0 in Hp4; cycle 1. {
+    apply (Nat.le_trans _ 2); [ now apply -> Nat.succ_le_mono | ].
+    now apply prime_ge_2.
+  }
+  apply Nat.Lcm0.mod_divide in Hp4.
+  destruct Hp4 as (m, Hm).
+  rewrite Hm.
+  progress replace 4 with (2 * 2) by easy.
+  rewrite Nat.mul_assoc.
+  apply Nat.divide_factor_r.
+}
+rewrite Nat.pow_mul_r in H1.
+remember (r ^ ((p - 1) / 2)) as a eqn:Ha.
+progress replace 1 with (1 mod p) in H1 at 2; cycle 1. {
+  apply Nat.mod_small.
+  now apply prime_ge_2.
+}
+apply Nat_eq_mod_sub_0 in H1; cycle 1. {
+  apply Nat.pow_lower_bound.
+  rewrite Ha.
+  apply Nat.pow_nonzero.
+  ___admit.
+}
+rewrite Nat_squ_sub_1 in H1.
+Search ((_ * _) ≡ 0 mod _).
+...
+rewrite Nat.pow_2_r in H1.
+...
 ... ...
 specialize (primitive_root_is_primitive_root p) as H1.
 rewrite <- Hr in H1.
