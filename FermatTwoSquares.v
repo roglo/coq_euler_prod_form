@@ -582,9 +582,9 @@ destruct jp. {
   apply Nat.eqb_eq in Hjp.
   replace 1² with 1 by easy.
 Theorem sqrt_opp_1_mod_squ_squ_add_1_divide :
-  ∀ p, prime p → Nat.divide p ((sqrt_opp_1_mod p)² + 1).
+  ∀ p, prime p → p mod 4 = 1 → Nat.divide p ((sqrt_opp_1_mod p)² + 1).
 Proof.
-intros * Hp.
+intros * Hp Hp4.
 apply Nat.Lcm0.mod_divide.
 rewrite <- Nat.Div0.add_mod_idemp_l.
 progress unfold sqrt_opp_1_mod.
@@ -597,6 +597,76 @@ rewrite Nat.Div0.mul_mod_idemp_r.
 rewrite <- Nat.pow_2_r.
 rewrite <- Nat.pow_mul_r.
 subst a.
+replace ((p - 1) / 4 * 2) with ((p - 1) / 2); cycle 1. {
+  replace 1 with (1 mod 4) in Hp4 at 2; cycle 1. {
+    apply Nat.mod_small.
+    now apply -> Nat.succ_lt_mono.
+  }
+  apply Nat_eq_mod_sub_0 in Hp4; cycle 1. {
+    apply (Nat.le_trans _ 2); [ now apply -> Nat.succ_le_mono | ].
+    now apply prime_ge_2.
+  }
+  apply Nat.Lcm0.mod_divide in Hp4.
+  destruct Hp4 as (m, Hm).
+  rewrite Hm.
+  rewrite Nat.div_mul; [ | easy ].
+  replace 4 with (2 * 2) by easy.
+  rewrite Nat.mul_assoc.
+  now apply Nat.div_mul.
+}
+replace 0 with (0 mod p) at 4; cycle 1. {
+  apply Nat.mod_small.
+  apply (Nat.lt_trans _ 1); [ easy | ].
+  now apply prime_ge_2.
+}
+rewrite Nat.Div0.add_mod_idemp_l.
+Theorem Nat_add_mod_cancel_l :
+  ∀ n m p q, p + n ≡ (p + m) mod q ↔ n ≡ m mod q.
+Proof.
+intros.
+split; intros H1; cycle 1. {
+  rewrite <- Nat.Div0.add_mod_idemp_r.
+  rewrite H1.
+  now rewrite Nat.Div0.add_mod_idemp_r.
+}
+...
+rewrite <- Nat.Div0.add_mod_idemp_r in H1; symmetry in H1.
+rewrite <- Nat.Div0.add_mod_idemp_r in H1; symmetry in H1.
+remember (n mod q) as a.
+remember (m mod q) as b.
+Search ((_ - _) ≡ _ mod  _).
+......
+  revert n m H1.
+  induction p; intros; [ easy | ].
+  do 2 rewrite Nat.add_succ_comm in H1.
+  apply IHp in H1.
+...
+Search (S _ = S _).
+Theorem Nat_succ_mod : ∀ a b c, S a ≡ S b mod c ↔ a ≡ b mod c.
+Proof.
+intros.
+
+destruct (Nat.eq_dec c 0) as [Hcz| Hcz]. {
+  subst c; cbn.
+  apply Nat.succ_inj_wd.
+}
+split; intros Hab. {
+  revert a Hab.
+  induction b; intros. {
+    apply Nat_eq_mod_sub_0 in Hab; cycle 1. {
+      now apply -> Nat.succ_le_mono.
+    }
+    rewrite Nat_sub_succ_1 in Hab.
+    rewrite Hab.
+    symmetry.
+    apply Nat.Div0.mod_0_l.
+  }
+
+...
+    rewrite (Nat.mod_small 0); [ | now apply Nat.neq_0_lt_0 ].
+    apply Nat.Lcm0.mod_divide.
+    exists
+...
 specialize (Fermat_little p Hp r) as H1.
 ...
 intros * Hp.
