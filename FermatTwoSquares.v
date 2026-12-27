@@ -595,8 +595,9 @@ rewrite Nat.pow_2_r.
 rewrite Nat.Div0.mul_mod_idemp_l.
 rewrite Nat.Div0.mul_mod_idemp_r.
 rewrite <- Nat.pow_2_r.
-rewrite Nat.Div0.add_mod_idemp_l.
-apply Nat.Lcm0.mod_divide.
+rewrite <- Nat.pow_mul_r.
+subst a.
+specialize (Fermat_little p Hp r) as H1.
 ...
 intros * Hp.
 progress unfold sqrt_opp_1_mod.
