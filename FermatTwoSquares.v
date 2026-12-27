@@ -4,6 +4,7 @@ Import List.ListNotations.
 Import Init.Nat.
 
 Require Import RingLike.Core.
+Require Import RingLike.IterAdd.
 Require Import RingLike.IterMul.
 Require Import RingLike.IterAnd.
 Require Import RingLike.Nat_algebra.
@@ -684,6 +685,24 @@ induction it; intros; cbn. {
 remember (is_primitive_root p r) as pr eqn:Hpr.
 symmetry in Hpr.
 destruct pr; [ | now apply IHit ].
+Theorem exists_primitive_root :
+  ∀ p, prime p → ∃ r, is_primitive_root p r = true.
+Theorem glop :
+  ∀ p m,
+  1 ≤ m < p - 1
+  → (∑ (x = 0, p - 1), x ^ m) ≡ 0 mod p.
+Proof.
+intros * Hmp.
+induction m as (m, IHm) using lt_wf_rec.
+remember (∀ n, _) as x; subst x.
+destruct m; [ easy | ].
+...
+cbn.
+specialize (rngl_mul_summation_distr_l eq_refl) as H1.
+cbn in H1.
+cbn.
+rewrite <- H1.
+Search (rngl_has_opp_or_psub nat).
 ...
 intros.
 remember (sqrt_opp_1_mod p) as i eqn:Hi.
