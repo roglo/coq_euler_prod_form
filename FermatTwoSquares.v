@@ -698,6 +698,11 @@ remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
 assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
 ...
+Peut-être que, dans ring_like, il faudrait ajouter, dans les axiomes,
+pour la soustraction primitive dans un ensemble ordonné :
+   b ≤ a → a - b + b = a
+   a ≤ b → 0 ≤ a - b
+...
   rewrite rngl_summation_sub_distr; [ | ]; cycle 1.
 cbn.
 Search (_ - _)%L.
