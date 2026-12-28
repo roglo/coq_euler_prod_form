@@ -696,6 +696,35 @@ intros * Hmp.
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
+assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+  assert (Hpz : 1 ≤ p). {
+    destruct p; [ easy | now apply -> Nat.succ_le_mono ].
+  }
+  clear - Hpz.
+  induction m. {
+    rewrite Nat.pow_1_r.
+    erewrite rngl_summation_eq_compat; cycle 1. {
+      intros i Hi.
+      do 2 rewrite rngl_pow_1_r.
+      progress unfold rngl_sub.
+      cbn - [ "-" ].
+      rewrite Nat.sub_succ_l; [ | easy ].
+      now rewrite Nat.sub_diag.
+    }
+    cbn.
+    rewrite rngl_summation_const; [ | easy ].
+    rewrite Nat.sub_0_r, Nat.mul_1_r.
+    rewrite <- Nat.sub_succ_l; [ | easy ].
+    rewrite Nat_sub_succ_1; symmetry.
+    clear Hpz.
+    induction p; [ easy | ].
+    rewrite rngl_of_nat_succ.
+    rewrite Nat.add_1_l.
+    now f_equal.
+  }
+...
+erewrite rngl_summation_eq_compat; cycle 1. {
+  intros i Hi.
 ...
 cbn.
 specialize (rngl_mul_summation_distr_l eq_refl) as H1.
