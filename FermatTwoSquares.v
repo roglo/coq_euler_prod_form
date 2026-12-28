@@ -697,6 +697,24 @@ induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
 assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+...
+  rewrite rngl_summation_sub_distr; [ | ]; cycle 1.
+cbn.
+Search (_ - _)%L.
+...
+Search (∑ (_ = _, _), (_ - _)).
+Search (∑ (_ = _, _), (_ + _)).
+...
+mul_add_distr_r_in_summation:
+  ∀ (b e : nat) (f g h : nat → nat),
+    ∑ (i = b, e), (f i + g i) * h i = ∑ (i = b, e), (f i * h i + g i * h i)
+rngl_summation_add_distr:
+  ∀ {T : Type} {ro : ring_like_op T},
+    ring_like_prop T
+    → ∀ (g h : nat → T) (b k : nat),
+        ∑ (i = b, k), (g i + h i) = (∑ (i = b, k), g i + ∑ (i = b, k), h i)%L
+  rewrite rngl_summation_sub_distr.
+...
   assert (Hpz : 1 ≤ p). {
     destruct p; [ easy | now apply -> Nat.succ_le_mono ].
   }
@@ -722,6 +740,11 @@ assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
     rewrite Nat.add_1_l.
     now f_equal.
   }
+...
+  rewrite rngl_summation_split_first; [ | flia Hpz ].
+  rewrite (rngl_summation_shift 1); [ | ].
+  rewrite rngl_summation_split_last; [ | flia Hpz ].
+  rewrite (rngl_summation_shift 1); [ | ].
 ...
 erewrite rngl_summation_eq_compat; cycle 1. {
   intros i Hi.
