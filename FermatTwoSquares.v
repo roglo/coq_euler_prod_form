@@ -696,12 +696,9 @@ intros * Hmp.
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
+specialize (rngl_psub_add nat_ring_like_ord eq_refl) as H1.
 assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
-...
-Peut-être que, dans ring_like, il faudrait ajouter, dans les axiomes,
-pour la soustraction primitive dans un ensemble ordonné :
-   b ≤ a → a - b + b = a
-   a ≤ b → 0 ≤ a - b
+cbn in H1.
 ...
   rewrite rngl_summation_sub_distr; [ | ]; cycle 1.
 cbn.
