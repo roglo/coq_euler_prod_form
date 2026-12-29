@@ -696,13 +696,43 @@ intros * Hmp.
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
-assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+assert (Hp : p ^ S m ≡ (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)) mod m). {
   rewrite rngl_summation_psub_distr; [ | easy | easy | ]; cycle 1. {
     intros i Hi.
     apply rngl_pow_le_mono_l; [ easy | easy | easy | ].
     apply Nat.leb_le.
     apply Nat.le_succ_diag_r.
   }
+Search ((_ + _) mod _).
+Theorem Nat_sub_mod :
+  ∀ a b c, b ≤ a → a - b ≡ (a mod c - b mod c) mod c.
+Proof.
+intros * Hba.
+replace a with (b + (a - b)) in *; cycle 1. {
+  rewrite Nat.add_sub_assoc; [ | easy ].
+  rewrite Nat.add_comm.
+  apply Nat.add_sub.
+}
+rewrite Nat.add_comm, Nat.add_sub.
+remember (a - b) as d eqn:Hd.
+clear a Hd.
+rename d into a; move a after b.
+clear Hba.
+symmetry.
+revert a.
+induction b; intros. {
+  rewrite Nat.add_0_r, Nat.Div0.mod_0_l.
+  rewrite Nat.sub_0_r.
+  now rewrite Nat.Div0.mod_mod.
+}
+(* ouais, chais pas *)
+...
+revert b.
+induction a; intros; [ now rewrite Nat.sub_diag, Nat.Div0.mod_0_l | ].
+...
+rewrite <- Nat.Div0.add_mod_idemp_l.
+... ...
+rewrite Nat_sub_mod.
 ...
 ...
 mul_add_distr_r_in_summation:
