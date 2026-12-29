@@ -696,15 +696,14 @@ intros * Hmp.
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
-specialize (rngl_psub_add nat_ring_like_ord eq_refl) as H1.
 assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+  rewrite rngl_summation_psub_distr; [ | easy | easy | ]; cycle 1. {
+    intros i Hi.
+    apply rngl_pow_le_mono_l; [ easy | easy | easy | ].
+    apply Nat.leb_le.
+    apply Nat.le_succ_diag_r.
+  }
 ...
-  rewrite rngl_summation_sub_distr; [ | ]; cycle 1.
-cbn.
-Search (_ - _)%L.
-...
-Search (∑ (_ = _, _), (_ - _)).
-Search (∑ (_ = _, _), (_ + _)).
 ...
 mul_add_distr_r_in_summation:
   ∀ (b e : nat) (f g h : nat → nat),
