@@ -697,11 +697,17 @@ induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
 assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+Check rngl_summation_sub_distr.
+Check rngl_add_le_mono_r.
 ...
 Peut-être que, dans ring_like, il faudrait ajouter, dans les axiomes,
 pour la soustraction primitive dans un ensemble ordonné :
-   b ≤ a → a - b + b = a
-   a ≤ b → 0 ≤ a - b
+   b ≤ a → a - b + b = a    (1)
+   b ≤ a → 0 ≤ a - b        (2)
+si b ≤ a alors, par (1), b ≤ a - b + b,
+donc 0 + b ≤ (a - b) + b
+donc, par rngl_add_le_mono_r, 0 ≤ a - b
+donc (1) ⇒ (2)
 ...
   rewrite rngl_summation_sub_distr; [ | ]; cycle 1.
 cbn.
