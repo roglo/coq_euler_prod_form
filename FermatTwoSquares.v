@@ -727,6 +727,36 @@ assert (Hp : p ^ S m ≡ (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)) mod m). {
     apply Nat.leb_le.
     apply Nat.le_succ_diag_r.
   }
+  rewrite (rngl_summation_rshift 1).
+  rewrite Nat.add_0_r, Nat.add_comm.
+  rewrite Nat.sub_add; [ | flia Hmp ].
+  erewrite rngl_summation_eq_compat; cycle 1. {
+    intros i  Hi.
+    rewrite <- Nat.sub_succ_l; [ | easy ].
+    now rewrite Nat_sub_succ_1.
+  }
+  remember (S m) as x; cbn; subst x.
+  remember (∑ (i = 1, _), _) as x.
+  rewrite rngl_summation_split_first; [ | easy ].
+  subst x.
+  rewrite nat_pow_of_rngl_power.
+  rewrite Nat.pow_0_l; [ | easy ].
+  rewrite Nat.add_0_l.
+  rewrite rngl_summation_split_last; [ | flia Hmp ].
+  rewrite (rngl_summation_shift 1); cycle 1. {
+    split; [ now apply -> Nat.succ_le_mono | ].
+    flia Hmp.
+  }
+  rewrite Nat_sub_succ_1.
+  rewrite Nat.add_comm.
+  erewrite rngl_summation_eq_compat; cycle 1. {
+    intros i Hi.
+    now rewrite Nat.add_comm, Nat.add_sub.
+  }
+  rewrite Nat.add_sub.
+  now rewrite nat_pow_of_rngl_power.
+}
+...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
     apply rngl_summation_le_compat; [ easy | easy | ].
