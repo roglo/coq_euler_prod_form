@@ -1564,6 +1564,12 @@ destruct (Nat.eq_dec n (S b)) as [H2| H2]; [ now rewrite H2 | ].
 apply H; flia Hn H2.
 Qed.
 
+Theorem rngl_le_Nat_le : ∀ a b, (a ≤ b)%L ↔ (a ≤ b).
+Proof.
+intros.
+apply Nat.leb_le.
+Qed.
+
 Fixpoint isort_insert {A} (rel : A → A → bool) a lsorted :=
   match lsorted with
   | [] => [a]

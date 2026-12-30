@@ -71,12 +71,6 @@ progress f_equal.
 now rewrite nat_ltb_rngl_ltb.
 Qed.
 
-Theorem rngl_le_Nat_le : ∀ a b, (a ≤ b)%L ↔ (a ≤ b).
-Proof.
-intros.
-apply Nat.leb_le.
-Qed.
-
 Theorem summation_list_map :
   ∀ {A B} (f : A → B) (g : B → _) l,
   ∑ (j ∈ List.map f l), g j = ∑ (i ∈ l), g (f i).

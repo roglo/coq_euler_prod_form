@@ -486,6 +486,28 @@ do 2 rewrite (Nat.add_comm _ p).
 apply Nat_add_mod_cancel_l.
 Qed.
 
+Theorem Nat_sub_mod :
+  ∀ a b c,
+  b ≤ a
+  → b mod c ≤ a mod c
+  → a - b ≡ (a mod c - b mod c) mod c.
+Proof.
+intros * Hba Hbac.
+destruct (Nat.eq_dec c 0) as [Hcz| Hcz]; [ now subst c | ].
+rewrite (Nat.div_mod a c Hcz) at 1.
+rewrite (Nat.div_mod b c Hcz) at 1.
+rewrite Nat.sub_add_distr.
+rewrite Nat_sub_sub_swap.
+rewrite <- Nat.add_sub_assoc; [ | easy ].
+rewrite Nat.add_comm.
+rewrite <- Nat.add_sub_assoc; cycle 1. {
+  apply Nat.mul_le_mono_l.
+  now apply Nat.Div0.div_le_mono.
+}
+rewrite <- Nat.mul_sub_distr_l.
+now rewrite Nat_mod_add_r_mul_l.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -705,13 +727,15 @@ assert (Hp : p ^ S m ≡ (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)) mod m). {
     apply Nat.leb_le.
     apply Nat.le_succ_diag_r.
   }
-Theorem Nat_sub_mod :
-  ∀ a b c, b ≤ a → a - b ≡ (a mod c - b mod c) mod c.
-Proof.
-intros * Hba.
-destruct (Nat.eq_dec c 0) as [Hcz| Hcz]; [ now subst c | ].
-rewrite (Nat.div_mod a c Hcz) at 2.
-rewrite (Nat.div_mod b c Hcz) at 2.
+  rewrite Nat_sub_mod; cycle 1. {
+    apply rngl_le_Nat_le.
+    apply rngl_summation_le_compat; [ easy | easy | ].
+    intros i Hi.
+    apply rngl_pow_le_mono_l; [ easy | easy | easy | ].
+    apply rngl_le_Nat_le.
+    apply Nat.le_succ_diag_r.
+  } {
+Search (_ mod _ ≤ _ mod _).
 ...
 replace a with (b + (a - b)) in *; cycle 1. {
   rewrite Nat.add_sub_assoc; [ | easy ].
