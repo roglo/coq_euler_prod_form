@@ -761,6 +761,19 @@ assert (Hp : p ^ S m ≡ (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)) mod m). {
   now rewrite nat_pow_of_rngl_power.
 }
 assert (p ^ S m ≡ (∑ (k = 0, m), binomial (S m) k * _S p k) mod p). {
+  progress unfold _S.
+  rewrite summation_mod_idemp.
+  erewrite rngl_summation_eq_compat; cycle 1. {
+    intros i Hi.
+    rewrite Nat.Div0.mul_mod_idemp_r.
+    replace Nat.mul with rngl_mul by easy.
+    rewrite rngl_mul_summation_distr_l; [ | easy ].
+    remember (∑ (x = _, _), _) as x in |-*; subst x.
+    easy.
+  }
+  cbn - [ binomial "^" ].
+  rewrite <- summation_mod_idemp.
+  rewrite rngl_summation_summation_exch.
 ...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
