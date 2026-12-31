@@ -709,7 +709,7 @@ symmetry in Hpr.
 destruct pr; [ | now apply IHit ].
 Theorem exists_primitive_root :
   ∀ p, prime p → ∃ r, is_primitive_root p r = true.
-Definition _S p m := (∑ (x = 0, p - 1), x ^ m) mod p.
+Definition _S p m := ∑ (x = 0, p - 1), x ^ m.
 Theorem glop :
   ∀ p m,
   1 ≤ m < p - 1
@@ -722,7 +722,7 @@ progress fold (_S p m).
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
-assert (Hp : p ^ S m = (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m))). {
+assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
   rewrite rngl_summation_le_sub_distr; [ | easy | | easy | ]; cycle 1. {
     apply nat_ring_like_ord.
   } {
@@ -760,24 +760,17 @@ assert (Hp : p ^ S m = (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m))). {
   rewrite Nat.add_sub.
   now rewrite nat_pow_of_rngl_power.
 }
-assert (p ^ S m ≡ (∑ (k = 0, m), binomial (S m) k * _S p k) mod p). {
+assert (p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
   progress unfold _S.
-  rewrite nat_summation_mod_idemp.
   erewrite rngl_summation_eq_compat; cycle 1. {
     intros i Hi.
-    rewrite Nat.Div0.mul_mod_idemp_r.
-    replace Nat.mul with rngl_mul by easy.
     rewrite rngl_mul_summation_distr_l; [ | easy ].
     remember (∑ (x = _, _), _) as x in |-*; subst x.
     easy.
   }
   cbn - [ binomial "^" ].
-  rewrite <- nat_summation_mod_idemp.
   rewrite rngl_summation_summation_exch.
   rewrite Hp.
-  rewrite nat_summation_mod_idemp; symmetry.
-  rewrite nat_summation_mod_idemp; symmetry.
-  progress f_equal.
   apply rngl_summation_eq_compat.
   intros i Hi.
   specialize (newton_binomial (S m) 1 i) as H1.
@@ -796,7 +789,6 @@ assert (p ^ S m ≡ (∑ (k = 0, m), binomial (S m) k * _S p k) mod p). {
   rewrite Nat.sub_diag, Nat_sub_succ_1.
   rewrite binomial_diag, Nat.mul_1_l.
   rewrite Nat.add_sub.
-  f_equal.
   apply rngl_summation_eq_compat.
   intros j Hj.
   now rewrite Nat.add_comm, Nat.add_sub.
