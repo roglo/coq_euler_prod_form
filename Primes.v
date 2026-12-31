@@ -1919,7 +1919,7 @@ progress f_equal.
 progress f_equal.
 clear x Heqx; symmetry.
 rewrite Nat.Div0.mod_0_l.
-rewrite summation_mod_idemp.
+rewrite nat_summation_mod_idemp.
 rewrite all_0_rngl_summation_0. {
   now rewrite Nat.Div0.mod_0_l.
 }

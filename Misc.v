@@ -225,7 +225,7 @@ f_equal; f_equal.
 apply Nat.mul_comm.
 Qed.
 
-Theorem summation_mod_idemp : ∀ b e f n,
+Theorem nat_summation_mod_idemp : ∀ b e f n,
   (∑ (i = b, e), f i) mod n = (∑ (i = b, e), f i mod n) mod n.
 Proof.
 intros.

@@ -722,7 +722,7 @@ progress fold (_S p m).
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
-assert (Hp : p ^ S m ≡ (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)) mod m). {
+assert (Hp : p ^ S m = (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m))). {
   rewrite rngl_summation_le_sub_distr; [ | easy | | easy | ]; cycle 1. {
     apply nat_ring_like_ord.
   } {
@@ -762,7 +762,7 @@ assert (Hp : p ^ S m ≡ (∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)) mod m). {
 }
 assert (p ^ S m ≡ (∑ (k = 0, m), binomial (S m) k * _S p k) mod p). {
   progress unfold _S.
-  rewrite summation_mod_idemp.
+  rewrite nat_summation_mod_idemp.
   erewrite rngl_summation_eq_compat; cycle 1. {
     intros i Hi.
     rewrite Nat.Div0.mul_mod_idemp_r.
@@ -772,8 +772,35 @@ assert (p ^ S m ≡ (∑ (k = 0, m), binomial (S m) k * _S p k) mod p). {
     easy.
   }
   cbn - [ binomial "^" ].
-  rewrite <- summation_mod_idemp.
+  rewrite <- nat_summation_mod_idemp.
   rewrite rngl_summation_summation_exch.
+  rewrite Hp.
+  rewrite nat_summation_mod_idemp; symmetry.
+  rewrite nat_summation_mod_idemp; symmetry.
+  progress f_equal.
+  apply rngl_summation_eq_compat.
+  intros i Hi.
+  specialize (newton_binomial (S m) 1 i) as H1.
+  rewrite (Nat.add_1_l i) in H1.
+  erewrite rngl_summation_eq_compat in H1; cycle 1. {
+    intros j Hj.
+    rewrite nat_pow_of_rngl_power.
+    rewrite Nat.pow_1_l.
+    now rewrite Nat.mul_1_r.
+  }
+  remember (S m) as x; cbn in H1; subst x.
+  rewrite nat_pow_of_rngl_power.
+  rewrite H1.
+  rewrite rngl_summation_split_last; [ | easy ].
+  rewrite (rngl_summation_shift 1); [ | easy ].
+  rewrite Nat.sub_diag, Nat_sub_succ_1.
+  rewrite binomial_diag, Nat.mul_1_l.
+  rewrite Nat.add_sub.
+  f_equal.
+  apply rngl_summation_eq_compat.
+  intros j Hj.
+  now rewrite Nat.add_comm, Nat.add_sub.
+}
 ...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
