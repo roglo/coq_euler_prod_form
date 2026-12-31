@@ -793,8 +793,16 @@ assert (Hpb : p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
   intros j Hj.
   now rewrite Nat.add_comm, Nat.add_sub.
 }
-...
+generalize Hpb; intros H1.
+apply (f_equal (λ x, x mod p)) in H1.
+rewrite <- Nat_mod_pow_mod in H1.
+rewrite Nat.Div0.mod_same in H1.
+rewrite Nat.pow_0_l in H1; [ | easy ].
+symmetry in H1.
+Search ((∑ (_ = _, _), _) ≡ 0 mod _).
 progress fold (_S p (S m)).
+assert (∀ k, 0 ≤ k ≤ m → _S p k ≡ 0 mod p).
+...
 ...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
