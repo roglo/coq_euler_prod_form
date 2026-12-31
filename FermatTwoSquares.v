@@ -722,7 +722,7 @@ progress fold (_S p m).
 induction m as (m, IHm) using lt_wf_rec.
 remember (∀ n, _) as x; subst x.
 destruct m; [ easy | ].
-assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+assert (Hps : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
   rewrite rngl_summation_le_sub_distr; [ | easy | | easy | ]; cycle 1. {
     apply nat_ring_like_ord.
   } {
@@ -760,7 +760,7 @@ assert (Hp : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
   rewrite Nat.add_sub.
   now rewrite nat_pow_of_rngl_power.
 }
-assert (p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
+assert (Hpb : p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
   progress unfold _S.
   erewrite rngl_summation_eq_compat; cycle 1. {
     intros i Hi.
@@ -770,7 +770,7 @@ assert (p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
   }
   cbn - [ binomial "^" ].
   rewrite rngl_summation_summation_exch.
-  rewrite Hp.
+  rewrite Hps.
   apply rngl_summation_eq_compat.
   intros i Hi.
   specialize (newton_binomial (S m) 1 i) as H1.
@@ -793,6 +793,8 @@ assert (p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
   intros j Hj.
   now rewrite Nat.add_comm, Nat.add_sub.
 }
+...
+progress fold (_S p (S m)).
 ...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
