@@ -799,12 +799,42 @@ rewrite <- Nat_mod_pow_mod in H1.
 rewrite Nat.Div0.mod_same in H1.
 rewrite Nat.pow_0_l in H1; [ | easy ].
 symmetry in H1.
-Search ((∑ (_ = _, _), _) ≡ 0 mod _).
 progress fold (_S p (S m)).
-assert (∀ k, 0 ≤ k ≤ m → _S p k ≡ 0 mod p). {
+assert (Hsz : ∀ k, k ≤ m → _S p k ≡ 0 mod p). {
   intros * Hk.
   progress unfold _S.
-...
+  destruct (Nat.eq_dec k 0) as [Hkz| Hkz]. {
+    subst k; cbn.
+    rewrite rngl_summation_const; [ | easy ].
+    rewrite Nat.sub_0_r, Nat.mul_1_r.
+    rewrite <- Nat.sub_succ_l; [ | flia Hmp ].
+    rewrite Nat_sub_succ_1.
+    clear.
+    progress unfold rngl_of_nat.
+    rewrite nat_rngl_mul_nat.
+    rewrite Nat.mul_1_l.
+    replace p with (0 + 1 * p) at 1 by now rewrite Nat.mul_1_l.
+    apply Nat.Div0.mod_add.
+  }
+  apply IHm; [ now apply Nat.lt_succ_r | ].
+  flia Hmp Hk Hkz.
+}
+rewrite rngl_summation_split_first in H1; [ | easy ].
+rewrite <- Nat.Div0.add_mod_idemp_r in H1.
+rewrite nat_summation_mod_idemp in H1.
+rewrite Nat.Div0.add_mod_idemp_r in H1.
+rewrite all_0_rngl_summation_0 in H1; cycle 1. {
+  intros i Hi.
+  rewrite <- Nat.Div0.mul_mod_idemp_r.
+  rewrite Hsz; [ | easy ].
+  rewrite Nat.Div0.mod_0_l.
+  rewrite Nat.mul_0_r.
+  apply Nat.Div0.mod_0_l.
+}
+cbn in H1.
+rewrite Nat.add_0_r in H1.
+rewrite Nat.mul_1_l in H1.
+(* ah, enculé, je m'ai gourré *)
 ...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
