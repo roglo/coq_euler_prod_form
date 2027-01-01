@@ -508,6 +508,19 @@ rewrite <- Nat.mul_sub_distr_l.
 now rewrite Nat_mod_add_r_mul_l.
 Qed.
 
+Theorem inv_mod_neq_0 : ∀ p, prime p → ∀ a, 1 ≤ a < p → inv_mod a p ≠ 0.
+Proof.
+intros * Hp * Hap.
+intros H1.
+apply (f_equal (Nat.mul a)) in H1.
+rewrite Nat.mul_0_r in H1.
+apply (f_equal (λ b, b mod p)) in H1.
+rewrite Nat.Div0.mod_0_l in H1.
+rewrite mul_inv_diag_r_mod in H1; [ easy | easy | ].
+split; [ easy | ].
+flia Hap.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -711,11 +724,12 @@ Theorem exists_primitive_root :
   ∀ p, prime p → ∃ r, is_primitive_root p r = true.
 Definition _S p m := ∑ (x = 0, p - 1), x ^ m.
 Theorem glop :
-  ∀ p m,
+  ∀ p, prime p →
+  ∀ m,
   1 ≤ m < p - 1
   → (∑ (x = 0, p - 1), x ^ m) ≡ 0 mod p.
 Proof.
-intros * Hmp.
+intros * Hp * Hmp.
 (*
 progress fold (_S p m).
 *)
@@ -799,7 +813,6 @@ rewrite <- Nat_mod_pow_mod in H1.
 rewrite Nat.Div0.mod_same in H1.
 rewrite Nat.pow_0_l in H1; [ | easy ].
 symmetry in H1.
-progress fold (_S p (S m)).
 assert (Hsz : ∀ k, k ≤ m → _S p k ≡ 0 mod p). {
   intros * Hk.
   progress unfold _S.
@@ -834,23 +847,10 @@ rewrite all_0_rngl_summation_0 in H1; cycle 1. {
 rewrite Nat.add_0_l in H1.
 rewrite binomial_succ_diag_l in H1.
 rewrite Nat.Div0.mod_0_l in H1.
-apply Nat.Lcm0.mod_divide in H1.
-destruct H1 as (k, Hk).
-...
-cbn in H1.
-...
-rewrite Nat.add_0_r in H1.
-rewrite Nat.mul_1_l in H1.
-...
-  rewrite Nat_sub_mod; cycle 1. {
-    apply rngl_le_Nat_le.
-    apply rngl_summation_le_compat; [ easy | easy | ].
-    intros i Hi.
-    apply rngl_pow_le_mono_l; [ easy | easy | easy | ].
-    apply rngl_le_Nat_le.
-    apply Nat.le_succ_diag_r.
-  } {
-Search (_ mod _ ≤ _ mod _).
+apply (Nat.mul_cancel_l _ _ (inv_mod (S m) p)) in H1; cycle 1. {
+  apply inv_mod_neq_0; [ easy | flia Hmp ].
+}
+rewrite Nat.mul_0_r in H1.
 ...
 replace a with (b + (a - b)) in *; cycle 1. {
   rewrite Nat.add_sub_assoc; [ | easy ].
