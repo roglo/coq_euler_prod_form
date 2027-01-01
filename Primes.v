@@ -1603,6 +1603,16 @@ induction n; [ easy | cbn ].
 now rewrite IHn, binomial_succ_diag_r, Nat.add_0_r.
 Qed.
 
+Theorem binomial_succ_diag_l : ∀ n, binomial (S n) n = S n.
+Proof.
+intros.
+induction n; [ easy | ].
+rewrite binomial_succ_succ.
+rewrite IHn.
+rewrite binomial_diag.
+now apply Nat.add_1_r.
+Qed.
+
 (* Code by Ralph D. Jeffords at math.stackexchange.com *)
 
 (* product of k consecutive numbers from n to n+k-1 *)
