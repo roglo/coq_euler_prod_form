@@ -819,22 +819,23 @@ assert (Hsz : ∀ k, k ≤ m → _S p k ≡ 0 mod p). {
   apply IHm; [ now apply Nat.lt_succ_r | ].
   flia Hmp Hk Hkz.
 }
-rewrite rngl_summation_split_first in H1; [ | easy ].
-rewrite <- Nat.Div0.add_mod_idemp_r in H1.
+progress unfold _S.
+...
+rewrite rngl_summation_split_last in H1; [ | easy ].
+rewrite <- Nat.Div0.add_mod_idemp_l in H1.
 rewrite nat_summation_mod_idemp in H1.
-rewrite Nat.Div0.add_mod_idemp_r in H1.
+rewrite Nat.Div0.add_mod_idemp_l in H1.
 rewrite all_0_rngl_summation_0 in H1; cycle 1. {
   intros i Hi.
   rewrite <- Nat.Div0.mul_mod_idemp_r.
-  rewrite Hsz; [ | easy ].
+  rewrite Hsz; [ | flia Hi ].
   rewrite Nat.Div0.mod_0_l.
   rewrite Nat.mul_0_r.
   apply Nat.Div0.mod_0_l.
 }
-cbn in H1.
+rewrite Nat.add_0_l in H1.
 rewrite Nat.add_0_r in H1.
 rewrite Nat.mul_1_l in H1.
-(* ah, enculé, je m'ai gourré *)
 ...
   rewrite Nat_sub_mod; cycle 1. {
     apply rngl_le_Nat_le.
