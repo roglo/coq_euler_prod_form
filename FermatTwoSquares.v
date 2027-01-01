@@ -801,7 +801,9 @@ rewrite Nat.pow_0_l in H1; [ | easy ].
 symmetry in H1.
 Search ((∑ (_ = _, _), _) ≡ 0 mod _).
 progress fold (_S p (S m)).
-assert (∀ k, 0 ≤ k ≤ m → _S p k ≡ 0 mod p).
+assert (∀ k, 0 ≤ k ≤ m → _S p k ≡ 0 mod p). {
+  intros * Hk.
+  progress unfold _S.
 ...
 ...
   rewrite Nat_sub_mod; cycle 1. {
