@@ -860,7 +860,40 @@ symmetry in Hpr.
 destruct pr; [ | now apply IHit ].
 Theorem exists_primitive_root :
   ∀ p, prime p → ∃ r, is_primitive_root p r = true.
-Check summation_power_eq_0_mod.
+Proof.
+intros * Hp.
+remember (prime_decomp_with_power (p - 1)) as pd eqn:Hpd.
+assert
+  (H1 :
+     ∀ qe, qe ∈ pd →
+     let '(qi, ei) := qe in
+     let m := (p - 1) / qi in
+     ∃ x, x ≠ 0 ∧ x ^ m ≢ 1 mod p). {
+  intros (qi, ei) Hqe.
+  cbn.
+  apply (not_forall_in_interv_imp_exist 1 (p - 1)). {
+    intros.
+    apply Decidable.dec_and. {
+      now destruct n; [ right | left ].
+    }
+    remember (n ^ ((p - 1) / qi) mod p) as b eqn:Hb.
+    symmetry in Hb.
+    destruct (Nat.eq_dec b 1) as [Hb1| Hb1]. {
+      move Hb1 at top; subst b.
+      right; intros H.
+      apply H; clear H; symmetry.
+      apply Nat.mod_1_l.
+      now apply prime_ge_2.
+    }
+    left; intros H.
+    rewrite Nat.mod_1_l in H; [ easy | ].
+    now apply prime_ge_2.
+  } {
+    apply Nat.le_add_le_sub_r.
+    now apply prime_ge_2.
+  }
+  intros H1.
+  specialize (summation_power_eq_0_mod p Hp) as H2.
 ...
 replace a with (b + (a - b)) in *; cycle 1. {
   rewrite Nat.add_sub_assoc; [ | easy ].
