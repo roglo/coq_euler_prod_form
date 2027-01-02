@@ -893,7 +893,22 @@ assert
     now apply prime_ge_2.
   }
   intros H1.
+  remember ((p - 1) / qi) as a eqn:Ha.
   specialize (summation_power_eq_0_mod p Hp) as H2.
+  assert (∀ m, 1 ≤ m < p - 1 → ∑ (x = 0, p - 1), x ^ m ≡ (p - 1) mod p). {
+    intros m Hm.
+    rewrite rngl_summation_split_first; [ | easy ].
+    rewrite nat_pow_of_rngl_power at 1.
+    rewrite Nat.pow_0_l; [ | flia Hm].
+    rewrite Nat.add_0_l.
+    rewrite nat_summation_mod_idemp.
+    erewrite rngl_summation_eq_compat; cycle 1. {
+      intros i Hi.
+      specialize (H1 i Hi).
+      apply Decidable.not_and in H1; [ | left; flia Hi ].
+      destruct H1 as [H1| H1]; [ flia H1 Hi | ].
+      apply Nat.eq_dne in H1.
+...
   assert (∀ m, 1 ≤ m < p - 1 → False). {
     intros m Hm.
     specialize (H1 m).
