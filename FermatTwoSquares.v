@@ -894,6 +894,15 @@ assert
   }
   intros H1.
   specialize (summation_power_eq_0_mod p Hp) as H2.
+  assert (∀ m, 1 ≤ m < p - 1 → False). {
+    intros m Hm.
+    specialize (H1 m).
+    assert (H : 1 ≤ m ≤ p - 1) by flia Hm.
+    specialize (H1 H); clear H.
+    specialize (H2 m Hm).
+    apply H1; clear H1.
+    split; [ flia Hm | ].
+    intros H1.
 ...
 replace a with (b + (a - b)) in *; cycle 1. {
   rewrite Nat.add_sub_assoc; [ | easy ].
