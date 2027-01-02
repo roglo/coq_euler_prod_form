@@ -521,6 +521,144 @@ split; [ easy | ].
 flia Hap.
 Qed.
 
+Definition _S p m := ∑ (x = 0, p - 1), x ^ m.
+
+Theorem summation_power_eq_0_mod :
+  ∀ p, prime p →
+  ∀ m,
+  1 ≤ m < p - 1
+  → (∑ (x = 0, p - 1), x ^ m) ≡ 0 mod p.
+Proof.
+intros * Hp * Hmp.
+progress fold (_S p m).
+induction m as (m, IHm) using lt_wf_rec.
+remember (∀ n, _) as x; subst x.
+assert (Hps : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
+  rewrite rngl_summation_le_sub_distr; [ | easy | | easy | ]; cycle 1. {
+    apply nat_ring_like_ord.
+  } {
+    intros i Hi.
+    apply rngl_pow_le_mono_l; [ easy | easy | easy | ].
+    apply Nat.leb_le.
+    apply Nat.le_succ_diag_r.
+  }
+  rewrite (rngl_summation_rshift 1).
+  rewrite Nat.add_0_r, Nat.add_comm.
+  rewrite Nat.sub_add; [ | flia Hmp ].
+  erewrite rngl_summation_eq_compat; cycle 1. {
+    intros i  Hi.
+    rewrite <- Nat.sub_succ_l; [ | easy ].
+    now rewrite Nat_sub_succ_1.
+  }
+  remember (S m) as x; cbn; subst x.
+  remember (∑ (i = 1, _), _) as x.
+  rewrite rngl_summation_split_first; [ | easy ].
+  subst x.
+  rewrite nat_pow_of_rngl_power.
+  rewrite Nat.pow_0_l; [ | easy ].
+  rewrite Nat.add_0_l.
+  rewrite rngl_summation_split_last; [ | flia Hmp ].
+  rewrite (rngl_summation_shift 1); cycle 1. {
+    split; [ now apply -> Nat.succ_le_mono | ].
+    flia Hmp.
+  }
+  rewrite Nat_sub_succ_1.
+  rewrite Nat.add_comm.
+  erewrite rngl_summation_eq_compat; cycle 1. {
+    intros i Hi.
+    now rewrite Nat.add_comm, Nat.add_sub.
+  }
+  rewrite Nat.add_sub.
+  now rewrite nat_pow_of_rngl_power.
+}
+assert (Hpb : p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
+  progress unfold _S.
+  erewrite rngl_summation_eq_compat; cycle 1. {
+    intros i Hi.
+    rewrite rngl_mul_summation_distr_l; [ | easy ].
+    remember (∑ (x = _, _), _) as x in |-*; subst x.
+    easy.
+  }
+  cbn - [ binomial "^" ].
+  rewrite rngl_summation_summation_exch.
+  rewrite Hps.
+  apply rngl_summation_eq_compat.
+  intros i Hi.
+  specialize (newton_binomial (S m) 1 i) as H1.
+  rewrite (Nat.add_1_l i) in H1.
+  erewrite rngl_summation_eq_compat in H1; cycle 1. {
+    intros j Hj.
+    rewrite nat_pow_of_rngl_power.
+    rewrite Nat.pow_1_l.
+    now rewrite Nat.mul_1_r.
+  }
+  remember (S m) as x; cbn in H1; subst x.
+  rewrite nat_pow_of_rngl_power.
+  rewrite H1.
+  rewrite rngl_summation_split_last; [ | easy ].
+  rewrite (rngl_summation_shift 1); [ | flia ].
+  rewrite Nat.sub_diag, Nat_sub_succ_1.
+  rewrite binomial_diag, Nat.mul_1_l.
+  rewrite Nat.add_sub.
+  apply rngl_summation_eq_compat.
+  intros j Hj.
+  now rewrite Nat.add_comm, Nat.add_sub.
+}
+generalize Hpb; intros H1.
+apply (f_equal (λ x, x mod p)) in H1.
+rewrite <- Nat_mod_pow_mod in H1.
+rewrite Nat.Div0.mod_same in H1.
+rewrite Nat.pow_0_l in H1; [ | easy ].
+symmetry in H1.
+assert (Hsz : ∀ k, k < m → _S p k ≡ 0 mod p). {
+  intros * Hk.
+  progress unfold _S.
+  destruct (Nat.eq_dec k 0) as [Hkz| Hkz]. {
+    subst k; cbn.
+    rewrite rngl_summation_const; [ | easy ].
+    rewrite Nat.sub_0_r, Nat.mul_1_r.
+    rewrite <- Nat.sub_succ_l; [ | flia Hmp ].
+    rewrite Nat_sub_succ_1.
+    clear.
+    progress unfold rngl_of_nat.
+    rewrite nat_rngl_mul_nat.
+    rewrite Nat.mul_1_l.
+    replace p with (0 + 1 * p) at 1 by now rewrite Nat.mul_1_l.
+    apply Nat.Div0.mod_add.
+  }
+  apply IHm; [ easy | ].
+  flia Hmp Hk Hkz.
+}
+rewrite rngl_summation_split_last in H1; [ | easy ].
+rewrite <- Nat.Div0.add_mod_idemp_l in H1.
+rewrite nat_summation_mod_idemp in H1.
+rewrite Nat.Div0.add_mod_idemp_l in H1.
+rewrite all_0_rngl_summation_0 in H1; cycle 1. {
+  intros i Hi.
+  rewrite <- Nat.Div0.mul_mod_idemp_r.
+  rewrite Hsz; [ | flia Hi ].
+  rewrite Nat.Div0.mod_0_l.
+  rewrite Nat.mul_0_r.
+  apply Nat.Div0.mod_0_l.
+}
+rewrite Nat.add_0_l in H1.
+rewrite binomial_succ_diag_l in H1.
+rewrite Nat.Div0.mod_0_l in H1.
+apply (Nat.mul_cancel_l _ _ (inv_mod (S m) p)) in H1; cycle 1. {
+  apply inv_mod_neq_0; [ easy | flia Hmp ].
+}
+rewrite Nat.mul_0_r in H1.
+apply (f_equal (λ a, a mod p)) in H1.
+rewrite Nat.Div0.mul_mod_idemp_r in H1.
+rewrite Nat.mul_assoc in H1.
+rewrite <- Nat.Div0.mul_mod_idemp_l in H1.
+rewrite mul_inv_diag_l_mod in H1; [ | easy | ]; cycle 1. {
+  split; [ now apply -> Nat.succ_le_mono | ].
+  flia Hmp.
+}
+now rewrite Nat.mul_1_l in H1.
+Qed.
+
 (* to be completed
 Theorem Fermat_two_squares_any :
   ∀ n,
@@ -722,135 +860,7 @@ symmetry in Hpr.
 destruct pr; [ | now apply IHit ].
 Theorem exists_primitive_root :
   ∀ p, prime p → ∃ r, is_primitive_root p r = true.
-Definition _S p m := ∑ (x = 0, p - 1), x ^ m.
-Theorem glop :
-  ∀ p, prime p →
-  ∀ m,
-  1 ≤ m < p - 1
-  → (∑ (x = 0, p - 1), x ^ m) ≡ 0 mod p.
-Proof.
-intros * Hp * Hmp.
-(*
-progress fold (_S p m).
-*)
-induction m as (m, IHm) using lt_wf_rec.
-remember (∀ n, _) as x; subst x.
-destruct m; [ easy | ].
-assert (Hps : p ^ S m = ∑ (x = 0, p - 1), ((S x)^(S m) - x^S m)). {
-  rewrite rngl_summation_le_sub_distr; [ | easy | | easy | ]; cycle 1. {
-    apply nat_ring_like_ord.
-  } {
-    intros i Hi.
-    apply rngl_pow_le_mono_l; [ easy | easy | easy | ].
-    apply Nat.leb_le.
-    apply Nat.le_succ_diag_r.
-  }
-  rewrite (rngl_summation_rshift 1).
-  rewrite Nat.add_0_r, Nat.add_comm.
-  rewrite Nat.sub_add; [ | flia Hmp ].
-  erewrite rngl_summation_eq_compat; cycle 1. {
-    intros i  Hi.
-    rewrite <- Nat.sub_succ_l; [ | easy ].
-    now rewrite Nat_sub_succ_1.
-  }
-  remember (S m) as x; cbn; subst x.
-  remember (∑ (i = 1, _), _) as x.
-  rewrite rngl_summation_split_first; [ | easy ].
-  subst x.
-  rewrite nat_pow_of_rngl_power.
-  rewrite Nat.pow_0_l; [ | easy ].
-  rewrite Nat.add_0_l.
-  rewrite rngl_summation_split_last; [ | flia Hmp ].
-  rewrite (rngl_summation_shift 1); cycle 1. {
-    split; [ now apply -> Nat.succ_le_mono | ].
-    flia Hmp.
-  }
-  rewrite Nat_sub_succ_1.
-  rewrite Nat.add_comm.
-  erewrite rngl_summation_eq_compat; cycle 1. {
-    intros i Hi.
-    now rewrite Nat.add_comm, Nat.add_sub.
-  }
-  rewrite Nat.add_sub.
-  now rewrite nat_pow_of_rngl_power.
-}
-assert (Hpb : p ^ S m = ∑ (k = 0, m), binomial (S m) k * _S p k). {
-  progress unfold _S.
-  erewrite rngl_summation_eq_compat; cycle 1. {
-    intros i Hi.
-    rewrite rngl_mul_summation_distr_l; [ | easy ].
-    remember (∑ (x = _, _), _) as x in |-*; subst x.
-    easy.
-  }
-  cbn - [ binomial "^" ].
-  rewrite rngl_summation_summation_exch.
-  rewrite Hps.
-  apply rngl_summation_eq_compat.
-  intros i Hi.
-  specialize (newton_binomial (S m) 1 i) as H1.
-  rewrite (Nat.add_1_l i) in H1.
-  erewrite rngl_summation_eq_compat in H1; cycle 1. {
-    intros j Hj.
-    rewrite nat_pow_of_rngl_power.
-    rewrite Nat.pow_1_l.
-    now rewrite Nat.mul_1_r.
-  }
-  remember (S m) as x; cbn in H1; subst x.
-  rewrite nat_pow_of_rngl_power.
-  rewrite H1.
-  rewrite rngl_summation_split_last; [ | easy ].
-  rewrite (rngl_summation_shift 1); [ | easy ].
-  rewrite Nat.sub_diag, Nat_sub_succ_1.
-  rewrite binomial_diag, Nat.mul_1_l.
-  rewrite Nat.add_sub.
-  apply rngl_summation_eq_compat.
-  intros j Hj.
-  now rewrite Nat.add_comm, Nat.add_sub.
-}
-generalize Hpb; intros H1.
-apply (f_equal (λ x, x mod p)) in H1.
-rewrite <- Nat_mod_pow_mod in H1.
-rewrite Nat.Div0.mod_same in H1.
-rewrite Nat.pow_0_l in H1; [ | easy ].
-symmetry in H1.
-assert (Hsz : ∀ k, k ≤ m → _S p k ≡ 0 mod p). {
-  intros * Hk.
-  progress unfold _S.
-  destruct (Nat.eq_dec k 0) as [Hkz| Hkz]. {
-    subst k; cbn.
-    rewrite rngl_summation_const; [ | easy ].
-    rewrite Nat.sub_0_r, Nat.mul_1_r.
-    rewrite <- Nat.sub_succ_l; [ | flia Hmp ].
-    rewrite Nat_sub_succ_1.
-    clear.
-    progress unfold rngl_of_nat.
-    rewrite nat_rngl_mul_nat.
-    rewrite Nat.mul_1_l.
-    replace p with (0 + 1 * p) at 1 by now rewrite Nat.mul_1_l.
-    apply Nat.Div0.mod_add.
-  }
-  apply IHm; [ now apply Nat.lt_succ_r | ].
-  flia Hmp Hk Hkz.
-}
-rewrite rngl_summation_split_last in H1; [ | easy ].
-rewrite <- Nat.Div0.add_mod_idemp_l in H1.
-rewrite nat_summation_mod_idemp in H1.
-rewrite Nat.Div0.add_mod_idemp_l in H1.
-rewrite all_0_rngl_summation_0 in H1; cycle 1. {
-  intros i Hi.
-  rewrite <- Nat.Div0.mul_mod_idemp_r.
-  rewrite Hsz; [ | flia Hi ].
-  rewrite Nat.Div0.mod_0_l.
-  rewrite Nat.mul_0_r.
-  apply Nat.Div0.mod_0_l.
-}
-rewrite Nat.add_0_l in H1.
-rewrite binomial_succ_diag_l in H1.
-rewrite Nat.Div0.mod_0_l in H1.
-apply (Nat.mul_cancel_l _ _ (inv_mod (S m) p)) in H1; cycle 1. {
-  apply inv_mod_neq_0; [ easy | flia Hmp ].
-}
-rewrite Nat.mul_0_r in H1.
+Check summation_power_eq_0_mod.
 ...
 replace a with (b + (a - b)) in *; cycle 1. {
   rewrite Nat.add_sub_assoc; [ | easy ].
